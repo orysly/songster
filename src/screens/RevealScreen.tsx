@@ -1,6 +1,6 @@
 import { GameHeader } from "../components/game/GameHeader";
 import { Button } from "../components/shared/Button";
-import { Disc } from "../components/shared/Disc";
+import { Dino } from "../components/shared/Dino";
 import { Stage } from "../components/shared/Stage";
 import { Switch } from "../components/shared/Switch";
 import type { GameState, Player } from "../types/game";
@@ -63,7 +63,7 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
             {track.releaseYear}
           </span>
         </div>
-        <Disc mood={correct ? "happy" : "sad"} className="absolute -bottom-5 -right-16 w-24" />
+        <Dino mood={correct ? "happy" : "sad"} className="absolute -bottom-5 -right-16 w-24" />
       </div>
       <div className="mt-5 text-center">
         <h1 className="text-3xl [overflow-wrap:anywhere]">{track.title}</h1>

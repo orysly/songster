@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ButtonLink } from "../components/shared/Button";
-import { Disc } from "../components/shared/Disc";
+import { Dino } from "../components/shared/Dino";
 import { Sleeve } from "../components/shared/Sleeve";
 import { BRAND } from "../config/brand";
 import { ROUTES } from "../hooks/useRoute";
@@ -24,7 +24,7 @@ export function LandingScreen() {
       </div>
 
       <div aria-hidden="true" className="relative mx-auto my-auto w-full max-w-xl pb-12 pt-6">
-        <Disc className="mx-auto w-[min(72vw,20rem,33svh)]" />
+        <Dino className="mx-auto w-[min(72vw,20rem,33svh)]" />
         <div className="absolute inset-x-0 bottom-0 flex justify-center gap-2">
           {YEARS.map((year, index) => (
             <div

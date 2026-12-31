@@ -1,6 +1,6 @@
-# Songster
+# Melodino
 
-Songster is a private, local, one-device party game for Spotify Premium hosts. A host connects Spotify, loads a playlist, and players take turns placing hidden mystery tracks into their own release-year timelines.
+Melodino is a private, local, one-device party game for Spotify Premium hosts. A host connects Spotify, loads a playlist, and players take turns placing hidden mystery tracks into their own release-year timelines.
 
 The app does not download, cache, modify, re-host, or expose Spotify audio. It uses Spotify playback control and keeps metadata hidden until each reveal.
 
@@ -70,7 +70,7 @@ npm run build
 
 Open the app in Safari, then use Share → Add to Home Screen. iOS requires an explicit tap before Spotify audio can play, especially after playback transfer. If playback is blocked, tap Play again.
 
-Some phone browsers cannot run Spotify's web player. Songster then plays through the host's Spotify app instead, which
+Some phone browsers cannot run Spotify's web player. Melodino then plays through the host's Spotify app instead, which
 has to have been used recently to be found. The app may show the song's name on the lock screen.
 
 ## Spotify Limitations

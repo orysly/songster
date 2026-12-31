@@ -6,7 +6,7 @@ import type { PlaylistMeta } from "../../types/game";
 import type { SpotifyAuthStatus, UserPlaylistOption } from "../../types/spotify";
 import { sleeveStyle } from "../../utils/slots";
 import { Button } from "../shared/Button";
-import { Disc } from "../shared/Disc";
+import { Dino } from "../shared/Dino";
 import { ErrorBanner } from "../shared/ErrorBanner";
 import { Segmented } from "../shared/Segmented";
 
@@ -61,12 +61,12 @@ function ConnectSpotify({ spotifyStatus, onConnectSpotify }: MusicStepProps) {
         Connect Spotify to play your own playlists, or mix hits by decade and genre. Only the host signs in, with a
         Premium account.
       </p>
-      <Disc mood={connecting ? "listening" : "idle"} className="mx-auto my-8 w-48" />
+      <Dino mood={connecting ? "listening" : "idle"} className="mx-auto my-8 w-48" />
       <Button disabled={connecting || spotifyStatus === "missingConfig"} onClick={onConnectSpotify}>
         {connecting ? "Connecting…" : "Connect Spotify"}
       </Button>
       {spotifyStatus === "missingConfig" ? (
-        <p className="mt-3 text-center text-sm text-bad">This copy of Songster has no Spotify client ID set up.</p>
+        <p className="mt-3 text-center text-sm text-bad">This copy of Melodino has no Spotify client ID set up.</p>
       ) : null}
     </>
   );

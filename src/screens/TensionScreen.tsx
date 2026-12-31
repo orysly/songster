@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Disc } from "../components/shared/Disc";
+import { Dino } from "../components/shared/Dino";
 
 type Props = {
   onComplete: () => void;
@@ -79,7 +79,7 @@ export function TensionScreen({ onComplete }: Props) {
 
   return (
     <main className="fixed inset-0 grid place-content-center justify-items-center gap-8 bg-cobalt text-white">
-      <Disc mood="nervous" className="w-56" />
+      <Dino mood="nervous" className="w-56" />
       <h1 role="status" className="text-4xl">
         And the year is…
       </h1>

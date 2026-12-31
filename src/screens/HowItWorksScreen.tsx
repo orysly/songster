@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ButtonLink } from "../components/shared/Button";
-import { Disc } from "../components/shared/Disc";
+import { Dino } from "../components/shared/Dino";
 import { Logo } from "../components/shared/Logo";
 import { MysterySleeve, Sleeve } from "../components/shared/Sleeve";
 import { ROUTES } from "../hooks/useRoute";
@@ -12,7 +12,7 @@ const tag = "rounded-2xl bg-cobalt px-5 py-3 text-white font-display text-2xl fo
 const SLIDES: Slide[] = [
   {
     title: "Bring your playlists",
-    body: "Play with the songs you all know from your own Spotify playlists. Or let Songster mix the hits for you.",
+    body: "Play with the songs you all know from your own Spotify playlists. Or let Melodino mix the hits for you.",
     picture: (
       <div className="grid w-64 gap-2 text-left">
         {["Road trip", "Kitchen disco", "Our wedding"].map((name, index) => (
@@ -22,7 +22,7 @@ const SLIDES: Slide[] = [
               index === 1 ? "-mx-4 bg-cobalt text-white" : "bg-panel"
             }`}
           >
-            <Disc mood={index === 1 ? "happy" : "idle"} className="w-14 shrink-0" />
+            <Dino mood={index === 1 ? "happy" : "idle"} className="w-14 shrink-0" />
             {name}
           </div>
         ))}
@@ -32,7 +32,7 @@ const SLIDES: Slide[] = [
   {
     title: "Press play",
     body: "On your turn, tap the record. A mystery song plays for the whole room.",
-    picture: <Disc mood="listening" className="w-[min(68vw,17rem,38svh)]" />
+    picture: <Dino mood="listening" className="w-[min(68vw,17rem,38svh)]" />
   },
   {
     title: "Find its place",
@@ -50,7 +50,7 @@ const SLIDES: Slide[] = [
     body: "Name the artist and title before you lock in. If your spot is right, each one adds 5 points.",
     picture: (
       <div className="relative">
-        <Disc mood="happy" className="w-[min(60vw,14rem,32svh)]" />
+        <Dino mood="happy" className="w-[min(60vw,14rem,32svh)]" />
         <span className={`${tag} absolute -left-8 top-0 -rotate-6`}>“ABBA!”</span>
         <span className={`${tag} absolute -right-8 bottom-0 rotate-3`}>“Waterloo!”</span>
       </div>
@@ -61,7 +61,7 @@ const SLIDES: Slide[] = [
     body: "Once per game, risk it. Get year, artist and title all right for 30 points. Every miss costs you 5.",
     picture: (
       <div className="relative">
-        <Disc mood="nervous" className="w-[min(60vw,14rem,32svh)]" />
+        <Dino mood="nervous" className="w-[min(60vw,14rem,32svh)]" />
         <span className={`${tag} absolute -right-6 -top-2 rotate-6 !text-4xl`}>+30</span>
         <span className={`${tag} absolute -left-6 bottom-0 -rotate-6 !text-4xl`}>−5</span>
       </div>
@@ -74,7 +74,7 @@ const SLIDES: Slide[] = [
       <div className="flex items-end gap-2 text-center font-display text-3xl font-extrabold">
         <div className="grid h-24 w-24 place-items-center rounded-t-2xl bg-panel">64</div>
         <div>
-          <Disc mood="happy" className="mx-auto mb-2 w-24" />
+          <Dino mood="happy" className="mx-auto mb-2 w-24" />
           <div className="grid h-40 w-24 place-items-center rounded-t-2xl bg-cobalt text-white">100</div>
         </div>
         <div className="grid h-16 w-24 place-items-center rounded-t-2xl bg-panel">47</div>
@@ -104,7 +104,7 @@ export function HowItWorksScreen() {
 
   return (
     <main className="flex h-dvh flex-col">
-      <h1 className="sr-only">How Songster works</h1>
+      <h1 className="sr-only">How Melodino works</h1>
       <header className="pt-safe mx-auto flex w-full max-w-5xl items-center justify-between px-5">
         <Logo />
         <a href={ROUTES.play} className="inline-flex min-h-11 items-center font-semibold">

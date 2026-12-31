@@ -1,5 +1,5 @@
 import { Button } from "../components/shared/Button";
-import { Disc } from "../components/shared/Disc";
+import { Dino } from "../components/shared/Dino";
 
 type Props = {
   name: string;
@@ -12,7 +12,7 @@ export function HandoffScreen({ name, detail, onReady }: Props) {
   return (
     <main className="pt-safe pb-safe flex min-h-dvh flex-col bg-cobalt px-5 text-center text-white">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center py-6">
-        <Disc className="pop w-40" />
+        <Dino className="pop w-40" />
         <h1 className="mt-8">
           <span className="block text-2xl">Hand the phone to</span>
           <span className="mt-2 block text-6xl [overflow-wrap:anywhere]">{name}</span>

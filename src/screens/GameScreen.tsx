@@ -2,7 +2,7 @@ import { useState } from "react";
 import { GameHeader } from "../components/game/GameHeader";
 import { Timeline } from "../components/game/Timeline";
 import { Button } from "../components/shared/Button";
-import { Disc } from "../components/shared/Disc";
+import { Dino } from "../components/shared/Dino";
 import { ErrorBanner } from "../components/shared/ErrorBanner";
 import { Stage } from "../components/shared/Stage";
 import { Switch } from "../components/shared/Switch";
@@ -24,8 +24,6 @@ type Props = {
   onQuit: () => void;
   onClearPlaybackError: () => void;
 };
-
-const RING = 2 * Math.PI * 104;
 
 export function GameScreen({
   state,
@@ -106,25 +104,14 @@ export function GameScreen({
           type="button"
           aria-label={isPlaying ? "Pause the clip" : hasPlayedSnippet ? "Play the clip again" : "Play the clip"}
           disabled={!state.turn.currentTrack || isConnecting || (isPlaying ? !allowReplay : replayBlocked)}
-          className="relative w-52 rounded-full transition active:scale-95 [@media(max-height:700px)]:w-36"
+          className="w-52 rounded-3xl transition active:scale-95 [@media(max-height:700px)]:w-36"
           onClick={isPlaying ? onPause : onPlay}
         >
-          <Disc mood={isPlaying ? "listening" : "idle"} className="w-full p-2.5" />
-          <svg viewBox="0 0 216 216" aria-hidden="true" className="absolute inset-0 -rotate-90">
-            <circle
-              cx="108"
-              cy="108"
-              r="104"
-              fill="none"
-              stroke="rgb(var(--accent))"
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray={RING}
-              strokeDashoffset={RING * (1 - remainingSeconds / snippetSeconds)}
-              className="transition-[stroke-dashoffset] duration-1000 ease-linear"
-              opacity={isPlaying ? 1 : 0}
-            />
-          </svg>
+          <Dino
+            mood={isPlaying ? "listening" : "idle"}
+            progress={isPlaying ? remainingSeconds / snippetSeconds : 0}
+            className="w-full"
+          />
         </button>
         <p aria-live="polite" className="mt-3 font-semibold">
           {discAction}
