@@ -1,13 +1,15 @@
+import { ChevronLeft } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ButtonLink } from "../components/shared/Button";
 import { Dino } from "../components/shared/Dino";
-import { Logo } from "../components/shared/Logo";
 import { MysterySleeve, Sleeve } from "../components/shared/Sleeve";
 import { ROUTES } from "../hooks/useRoute";
 
 type Slide = { title: string; body: string; picture: ReactNode };
 
 const tag = "rounded-2xl bg-cobalt px-5 py-3 text-white font-display text-2xl font-extrabold";
+
+const backClass = "-ml-2.5 grid h-11 w-11 place-items-center";
 
 const SLIDES: Slide[] = [
   {
@@ -106,7 +108,15 @@ export function HowItWorksScreen() {
     <main className="flex h-dvh flex-col">
       <h1 className="sr-only">How Melodino works</h1>
       <header className="pt-safe mx-auto flex w-full max-w-5xl items-center justify-between px-5">
-        <Logo />
+        {current === 0 ? (
+          <a href={ROUTES.home} aria-label="Back to the start page" className={backClass}>
+            <ChevronLeft className="h-6 w-6" />
+          </a>
+        ) : (
+          <button type="button" aria-label="Back" className={backClass} onClick={() => goTo(current - 1)}>
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+        )}
         <a href={ROUTES.play} className="inline-flex min-h-11 items-center font-semibold">
           Skip
         </a>
@@ -158,25 +168,11 @@ export function HowItWorksScreen() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
-          {current > 0 ? (
-            <Button
-              variant="secondary"
-              onClick={() => goTo(current - 1)}
-            >
-              Back
-            </Button>
-          ) : null}
-          {last ? (
-            <ButtonLink className="flex-1" href={ROUTES.play}>
-              Start a game
-            </ButtonLink>
-          ) : (
-            <Button className="flex-1" onClick={() => goTo(current + 1)}>
-              Next
-            </Button>
-          )}
-        </div>
+        {last ? (
+          <ButtonLink href={ROUTES.play}>Start a game</ButtonLink>
+        ) : (
+          <Button onClick={() => goTo(current + 1)}>Next</Button>
+        )}
       </footer>
     </main>
   );
