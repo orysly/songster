@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { PlaylistMeta, Track } from "./types/game";
+import { isSpotifyRedirect } from "./hooks/useRoute";
 import { useGameState } from "./hooks/useGameState";
 import { useSpotifyAuth } from "./hooks/useSpotifyAuth";
 import { useSpotifyPlayer } from "./hooks/useSpotifyPlayer";
@@ -28,6 +29,8 @@ export function PlayApp() {
   const player = useSpotifyPlayer(spotify.status === "connected");
   const [mixProgress, setMixProgress] = useState<number | null>(null);
   const [mixError, setMixError] = useState<string | null>(null);
+  // Setup opens on the players, except right after a Spotify sign-in (music) or an ended game (summary).
+  const [setupStep, setSetupStep] = useState(() => (isSpotifyRedirect() ? 1 : 0));
   // Only the first turn needs a hand-off; after that the next player bets last and keeps the phone.
   const [startHandoff, setStartHandoff] = useState(false);
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -264,6 +267,7 @@ export function PlayApp() {
 
   async function abortGame() {
     await player.pause();
+    setSetupStep(2);
     game.actions.abortGame();
   }
 
@@ -371,7 +375,10 @@ export function PlayApp() {
             setStartHandoff(true);
             actions.playAgainSamePlayers();
           }}
-          onNewGame={actions.newGame}
+          onNewGame={() => {
+            setSetupStep(0);
+            actions.newGame();
+          }}
         />
       );
     }
@@ -387,6 +394,7 @@ export function PlayApp() {
         players={state.players}
         settings={state.settings}
         canStart={game.canStart}
+        initialStep={setupStep}
         onConnectSpotify={spotify.connect}
         onDisconnectSpotify={spotify.disconnect}
         onBuildMix={handleBuildMix}

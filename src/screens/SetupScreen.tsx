@@ -12,6 +12,8 @@ type Props = MusicStepProps & {
   players: Player[];
   settings: GameSettings;
   canStart: boolean;
+  /** 0 players, 1 music, 2 summary. */
+  initialStep: number;
   onAddPlayer: (name: string) => void;
   onEditPlayer: (id: string, name: string) => void;
   onRemovePlayer: (id: string) => void;
@@ -28,8 +30,7 @@ export function SetupScreen(props: Props) {
   const playersReady = players.length >= 2;
   const musicReady = testDeck || (spotifyStatus === "connected" && songCount >= 10);
 
-  // Pick up where the host left off, e.g. when Spotify sends them back after signing in.
-  const [step, setStep] = useState(() => (!playersReady ? 0 : songCount === 0 ? 1 : 2));
+  const [step, setStep] = useState(playersReady ? props.initialStep : 0);
   // Losing Spotify or a player on a later step brings you back to the one that needs fixing.
   const connecting = spotifyStatus === "connecting";
   const activeStep = !playersReady ? 0 : !musicReady && !connecting ? Math.min(step, 1) : step;
