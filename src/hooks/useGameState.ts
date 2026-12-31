@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { GameSettings, GameState, Player, PlaylistMeta, Track } from "../types/game";
 import { fakeTracks } from "../data/fakeTracks";
 import { clearGameState, loadGameState, saveGameState } from "../services/storage";
+import type { SongSource } from "../services/songLookup";
 import { getRandomSnippetStartMs, shuffleTracks } from "../utils/deck";
 import { calculateRoundScore, getNextPlayerIndex, getWinner } from "../utils/scoring";
 import { insertTrackIntoTimeline, isCorrectPlacement } from "../utils/timelineRules";
@@ -447,6 +448,31 @@ export function useGameState() {
     }));
   }
 
+  /** Fills in where a collection song lives on Spotify. */
+  function setSongSource(trackId: string, source: SongSource) {
+    setState((current) => {
+      const update = (track: Track) => (track.id === trackId ? { ...track, ...source } : track);
+      return {
+        ...current,
+        deck: current.deck.map(update),
+        originalDeck: current.originalDeck.map(update),
+        turn: { ...current.turn, currentTrack: current.turn.currentTrack && update(current.turn.currentTrack) }
+      };
+    });
+  }
+
+  /** Removes a song Spotify does not have. If it was up now, the same player gets the next one for free. */
+  function dropSong(trackId: string) {
+    setState((current) => {
+      const next = {
+        ...current,
+        deck: current.deck.filter((track) => track.id !== trackId),
+        originalDeck: current.originalDeck.filter((track) => track.id !== trackId)
+      };
+      return current.phase === "playing" && current.turn.currentTrack?.id === trackId ? drawTrack(next) : next;
+    });
+  }
+
   function updateTrackReleaseDate(trackId: string, releaseDate: string, releaseYear: number) {
     setState((current) => {
       // Update in deck
@@ -507,7 +533,9 @@ export function useGameState() {
       changePlaylist,
       abortGame,
       removePlaylist,
-      updateTrackReleaseDate
+      updateTrackReleaseDate,
+      setSongSource,
+      dropSong
     }
   };
 }

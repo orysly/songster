@@ -6,9 +6,10 @@ import { useSpotifyAuth } from "./hooks/useSpotifyAuth";
 import { useSpotifyPlayer } from "./hooks/useSpotifyPlayer";
 import { useSpotifyPlaylist } from "./hooks/useSpotifyPlaylist";
 import { searchItunesReleaseDate } from "./services/itunesApi";
-import { fetchOriginalReleaseDate, loadDynamicSearch } from "./services/spotifyApi";
-import { cacheVerifiedTracks, fetchCachedTracks } from "./services/supabaseClient";
-import { generateSearchQueries, isYearInEras, type Era, type Genre } from "./data/builtinPlaylists";
+import { lookUpSong } from "./services/songLookup";
+import { fetchOriginalReleaseDate } from "./services/spotifyApi";
+import type { Era, Genre } from "./data/builtinPlaylists";
+import { findHits, MIX_SIZE, pickHits } from "./data/hits";
 import { GameScreen } from "./screens/GameScreen";
 import { HandoffScreen } from "./screens/HandoffScreen";
 import { RevealScreen } from "./screens/RevealScreen";
@@ -26,8 +27,6 @@ export function PlayApp() {
   const spotify = useSpotifyAuth();
   const playlist = useSpotifyPlaylist();
   const player = useSpotifyPlayer(spotify.status === "connected");
-  const [mixProgress, setMixProgress] = useState<number | null>(null);
-  const [mixError, setMixError] = useState<string | null>(null);
   // Setup opens on the players, except right after a Spotify sign-in (music) or an ended game (summary).
   const [setupStep, setSetupStep] = useState(() => (isSpotifyRedirect() ? 1 : 0));
   // The phone changes hands at the start of every turn, but not after a skipped song.
@@ -83,149 +82,13 @@ export function PlayApp() {
     );
   }
 
-  async function handleBuildMix(eras: Era[], genres: Genre[]) {
-    setMixError(null);
-    setMixProgress(0);
-    try {
-      const added = await buildMix(eras, genres);
-      if (!added) setMixError("No songs found for that mix. Try more decades or genres.");
-    } catch (error) {
-      console.error("Building the mix failed", error);
-      setMixError("The mix could not be built. Check your connection and try again.");
-    } finally {
-      setMixProgress(null);
-    }
-  }
-
-  /** Returns how many songs were added. */
-  async function buildMix(eras: Era[], genres: Genre[]): Promise<number> {
-    const token = spotify.accessToken ?? (await spotify.refreshToken());
-    if (!token) throw new Error("Spotify is not connected.");
-
-    const TARGET_COUNT = 50;
-
-    const startWithTracks = (tracks: Track[]) => {
-      addToDeck(
-        {
-          id: `cached-${Date.now()}`,
-          name: mixName(eras, genres),
-          usableCount: tracks.length,
-          skippedCount: 0,
-          tracks: tracks.slice(0, TARGET_COUNT)
-        },
-        tracks.slice(0, TARGET_COUNT)
-      );
-    };
-
-    // STEP 1: Attempt to load from Supabase Cache instantly!
-    // An empty eras/genres array acts as "All Time" and selects from everything in the cache!
-    const cachedTracks = await fetchCachedTracks(eras, genres);
-    if (cachedTracks.length >= TARGET_COUNT) {
-      console.log(`Cache hit! Loaded ${cachedTracks.length} tracks from Supabase.`);
-      startWithTracks(cachedTracks);
-      return TARGET_COUNT; // INSTANT START!
-    }
-
-    // STEP 2: Fallback to manual generation
-    // If it's an "All Time" request but the cache was empty, we can't scrape 66 combos.
-    // So we just generate 2 unconstrained queries (which fetches all 10 top offset pages from Spotify)
-    // to grab 100 pure random legendary hits from Spotify!
-    let searchQueries = [];
-    if (eras.length === 0 && genres.length === 0) {
-      searchQueries = [
-        { query: `year:1950-2024`, era: "All Time" as any, genre: "Greatest Hits" as any },
-        { query: `year:1950-2024`, era: "All Time" as any, genre: "Greatest Hits" as any }
-      ];
-    } else {
-      searchQueries = generateSearchQueries(eras, genres);
-    }
-
-    // Execute all queries in parallel and attach the era/genre metadata to each track
-    const resultsWithMeta = await Promise.all(
-      searchQueries.map(async (sq) => {
-        const res = await loadDynamicSearch(sq.query, token);
-        return { res, era: sq.era, genre: sq.genre };
-      })
+  function buildMix(eras: Era[], genres: Genre[]) {
+    const tracks = pickHits(findHits(eras, genres, game.state.originalDeck), MIX_SIZE);
+    if (tracks.length === 0) return;
+    addToDeck(
+      { id: `mix-${Date.now()}`, name: mixName(eras, genres), usableCount: tracks.length, skippedCount: 0, tracks },
+      tracks
     );
-
-    // Combine all tracks and attach metadata
-    const rawTracksWithMeta = resultsWithMeta
-      .flatMap((r) => (r.res ? r.res.tracks.map((t) => ({ track: t, era: r.era, genre: r.genre })) : []))
-      .filter((item, index, self) => self.findIndex((t) => t.track.id === item.track.id) === index);
-
-    // Shuffle the raw pool
-    rawTracksWithMeta.sort(() => Math.random() - 0.5);
-
-    const validTracksWithMeta: { track: Track; era: Era; genre: Genre }[] = [];
-    const CHUNK_SIZE = 5;
-
-    // Process in batches of 5 to avoid iTunes rate limits
-    for (let i = 0; i < rawTracksWithMeta.length && validTracksWithMeta.length < TARGET_COUNT; i += CHUNK_SIZE) {
-      const chunk = rawTracksWithMeta.slice(i, i + CHUNK_SIZE);
-      const verifiedChunk = await Promise.all(
-        chunk.map(async (item) => {
-          const { track } = item;
-          let result = null;
-
-          try {
-            // Check iTunes first
-            result = await searchItunesReleaseDate(track.title, track.artists[0] ?? "");
-          } catch (e) {
-            console.warn(`iTunes search failed for ${track.title} (likely rate limit).`);
-          }
-
-          try {
-            // STRICT ITUNES ONLY: If we found a verified true original release date from iTunes
-            if (result) {
-              const year = result.releaseYear;
-              // STRICT ERA CHECK: Only allow if it belongs in the selected decades
-              if (isYearInEras(year, eras)) {
-                return {
-                  ...item,
-                  track: { ...track, releaseDate: result.releaseDate, releaseYear: year, isOriginalDateResolved: true }
-                };
-              }
-              return null; // Silent discard: fell outside selected eras
-            }
-            return null; // Silent discard: iTunes did not find it
-          } catch (e) {
-            console.error("Verification failed for", track.title, e);
-            return null; // Silent discard: ONLY allow iTunes verified tracks
-          }
-        })
-      );
-
-      for (const verifiedItem of verifiedChunk) {
-        if (verifiedItem && validTracksWithMeta.length < TARGET_COUNT) {
-          validTracksWithMeta.push(verifiedItem);
-        }
-      }
-
-      setMixProgress(validTracksWithMeta.length);
-
-      // Crucial: Wait 600ms between batches to prevent iTunes 429 Too Many Requests
-      if (validTracksWithMeta.length < TARGET_COUNT) {
-        await new Promise((r) => setTimeout(r, 600));
-      }
-    }
-
-    if (validTracksWithMeta.length > 0) {
-      const validTracks = validTracksWithMeta.map((item) => item.track);
-      addToDeck(
-        {
-          id: `curated-${Date.now()}`,
-          name: mixName(eras, genres),
-          usableCount: validTracks.length,
-          skippedCount: rawTracksWithMeta.length - validTracks.length,
-          tracks: validTracks
-        },
-        validTracks
-      );
-
-      // STEP 3: Push newly verified tracks to Supabase to grow the cache!
-      cacheVerifiedTracks(validTracksWithMeta).catch(console.error);
-    }
-    return validTracksWithMeta.length;
   }
 
   async function handleLoadUserPlaylists() {
@@ -241,7 +104,12 @@ export function PlayApp() {
       return;
     }
     const played = await player.playSnippet(
-      track,
+      async (token) => {
+        if (track.spotifyUri) return track.spotifyUri;
+        const source = await lookUpSong(track, token);
+        if (!source) game.actions.dropSong(track.id);
+        return source?.spotifyUri ?? null;
+      },
       game.state.turn.snippetStartMs ?? 0,
       game.state.settings.snippetSeconds
     );
@@ -270,6 +138,32 @@ export function PlayApp() {
     setSetupStep(2);
     game.actions.abortGame();
   }
+
+  // Collection songs only have a name until Spotify is asked. Stay a few songs ahead of the game.
+  const upcoming = [game.state.turn.currentTrack, ...game.state.deck.slice(0, 3)].filter(
+    (track) => track && !track.spotifyUri
+  );
+  const upcomingIds = upcoming.map((track) => track?.id).join();
+  useEffect(() => {
+    if (spotify.status !== "connected" || !upcomingIds) return;
+    let active = true;
+    const lookAhead = async () => {
+      const token = await spotify.refreshToken();
+      for (const track of upcoming) {
+        if (!token || !track || !active) return;
+        const source = await lookUpSong(track, token);
+        if (source) game.actions.setSongSource(track.id, source);
+        else game.actions.dropSong(track.id);
+      }
+    };
+    // A failed look-ahead is harmless: tapping the record asks again and shows the error.
+    lookAhead().catch((error) => console.warn("Looking up songs failed", error));
+    return () => {
+      active = false;
+    };
+    // The ids say when there is something new to look up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upcomingIds, spotify.status]);
 
   // Every new phase starts at the top of the page.
   useEffect(() => {
@@ -376,9 +270,8 @@ export function PlayApp() {
     return (
       <SetupScreen
         spotifyStatus={spotify.status}
-        error={spotify.error ?? mixError ?? playlist.error}
+        error={spotify.error ?? playlist.error}
         loading={playlist.loading}
-        mixProgress={mixProgress}
         userPlaylistsLoading={playlist.loadingUserPlaylists}
         userPlaylists={playlist.userPlaylists}
         playlists={state.playlists}
@@ -388,7 +281,7 @@ export function PlayApp() {
         initialStep={setupStep}
         onConnectSpotify={spotify.connect}
         onDisconnectSpotify={spotify.disconnect}
-        onBuildMix={handleBuildMix}
+        onBuildMix={buildMix}
         onLoadPlaylist={handleLoadPlaylist}
         onLoadPlaylistById={handleLoadPlaylistById}
         onLoadUserPlaylists={handleLoadUserPlaylists}

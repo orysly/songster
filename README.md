@@ -14,6 +14,12 @@ The app does not download, cache, modify, re-host, or expose Spotify audio. It u
 Routes live in the hash so `/` stays the Spotify redirect URI and any static host works. `npm run dev` also offers a silent
 test deck on the music step, for working on the UI without Spotify.
 
+## The hit collection
+
+`src/data/hits.ts` holds about 1,000 well-known songs as `year|artist|title|genres`. "Make a mix" deals from it at once, evenly
+over the decades. Spotify is only asked for a song shortly before its turn, and songs it does not have are swapped out
+silently. To add a song, add a line with the year it first came out. The Supabase database and `#admin` are no longer used by the game.
+
 ## Requirements
 
 - Node.js 20+
