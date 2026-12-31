@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ALL_ERAS, ALL_GENRES, ERA_YEAR_RANGES, type Era, type Genre } from "../../data/builtinPlaylists";
-import { findHits, MIX_SIZE } from "../../data/hits";
+import { findHits, MIX_SIZE, type Hit } from "../../data/hits";
 import type { PlaylistMeta } from "../../types/game";
 import type { SpotifyAuthStatus, UserPlaylistOption } from "../../types/spotify";
 import { sleeveStyle } from "../../utils/slots";
@@ -19,6 +19,7 @@ export type MusicStepProps = {
   playlists: PlaylistMeta[];
   onConnectSpotify: () => void;
   onDisconnectSpotify: () => void;
+  hits: Hit[];
   onBuildMix: (eras: Era[], genres: Genre[]) => void;
   onLoadPlaylist: (input: string) => Promise<void>;
   onLoadPlaylistById: (playlistId: string) => Promise<void>;
@@ -96,10 +97,11 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((candidate) => candidate !== item) : [...list, item];
 }
 
-function MixBuilder({ playlists, onBuildMix }: MusicStepProps) {
+function MixBuilder({ hits, playlists, onBuildMix }: MusicStepProps) {
   const [eras, setEras] = useState<Era[]>([]);
   const [genres, setGenres] = useState<Genre[]>([]);
   const available = findHits(
+    hits,
     eras,
     genres,
     playlists.flatMap((playlist) => playlist.tracks)
@@ -154,7 +156,9 @@ function MixBuilder({ playlists, onBuildMix }: MusicStepProps) {
         {size === 0 ? "No songs match" : `Add ${size} ${size === 1 ? "hit" : "hits"}`}
       </Button>
       {eras.length === 0 && genres.length === 0 ? (
-        <p className="mt-3 text-center text-sm text-quiet">Choose decades or genres, or just add hits from all of them.</p>
+        <p className="mt-3 text-center text-sm text-quiet">
+          Choose decades or genres, or just add hits from all of them.
+        </p>
       ) : null}
     </>
   );

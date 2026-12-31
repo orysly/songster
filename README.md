@@ -14,11 +14,18 @@ The app does not download, cache, modify, re-host, or expose Spotify audio. It u
 Routes live in the hash so `/` stays the Spotify redirect URI and any static host works. `npm run dev` also offers a silent
 test deck on the music step, for working on the UI without Spotify.
 
-## The hit collection
+## The song list
 
-`src/data/hits.ts` holds about 1,000 well-known songs as `year|artist|title|genres`. "Make a mix" deals from it at once, evenly
-over the decades. Spotify is only asked for a song shortly before its turn, and songs it does not have are swapped out
-silently. To add a song, add a line with the year it first came out. The Supabase database and `#admin` are no longer used by the game.
+"Make a mix" deals from about 1,000 well-known songs, evenly over the decades. The list is the `melodino_songs` table in the
+Critty Supabase project (`supabase/critty/melodino_songs.sql`): change a year or add a song there and the game has it the next
+time it opens. The year is
+when the song first came out, on an album or as a single. `year_source` says what it was compared with; empty means not yet.
+The public can only read the table.
+
+`src/data/hits.ts` is the same list built into the app, used until the table has loaded or when it cannot be reached.
+
+Spotify is only asked for a song shortly before its turn, and songs it does not have are swapped out silently. The older
+`verified_tracks` table and `#admin` are not used by the game.
 
 ## Requirements
 

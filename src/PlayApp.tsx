@@ -6,10 +6,11 @@ import { useSpotifyAuth } from "./hooks/useSpotifyAuth";
 import { useSpotifyPlayer } from "./hooks/useSpotifyPlayer";
 import { useSpotifyPlaylist } from "./hooks/useSpotifyPlaylist";
 import { searchItunesReleaseDate } from "./services/itunesApi";
+import { loadSongCatalog } from "./services/songCatalog";
 import { lookUpSong } from "./services/songLookup";
 import { fetchOriginalReleaseDate } from "./services/spotifyApi";
 import type { Era, Genre } from "./data/builtinPlaylists";
-import { findHits, MIX_SIZE, pickHits } from "./data/hits";
+import { BUILT_IN_HITS, findHits, MIX_SIZE, pickHits } from "./data/hits";
 import { GameScreen } from "./screens/GameScreen";
 import { HandoffScreen } from "./screens/HandoffScreen";
 import { RevealScreen } from "./screens/RevealScreen";
@@ -31,6 +32,7 @@ export function PlayApp() {
   const [setupStep, setSetupStep] = useState(() => (isSpotifyRedirect() ? 1 : 0));
   // The phone changes hands at the start of every turn, but not after a skipped song.
   const [handoff, setHandoff] = useState(false);
+  const [hits, setHits] = useState(BUILT_IN_HITS);
   const [offline, setOffline] = useState(!navigator.onLine);
 
   useEffect(() => {
@@ -42,6 +44,12 @@ export function PlayApp() {
       window.removeEventListener("online", markOnline);
       window.removeEventListener("offline", markOffline);
     };
+  }, []);
+
+  useEffect(() => {
+    void loadSongCatalog().then((catalog) => {
+      if (catalog) setHits(catalog);
+    });
   }, []);
 
   /** Real songs replace the silent test deck rather than mixing with it. */
@@ -83,7 +91,7 @@ export function PlayApp() {
   }
 
   function buildMix(eras: Era[], genres: Genre[]) {
-    const tracks = pickHits(findHits(eras, genres, game.state.originalDeck), MIX_SIZE);
+    const tracks = pickHits(findHits(hits, eras, genres, game.state.originalDeck), MIX_SIZE);
     if (tracks.length === 0) return;
     addToDeck(
       { id: `mix-${Date.now()}`, name: mixName(eras, genres), usableCount: tracks.length, skippedCount: 0, tracks },
@@ -281,6 +289,7 @@ export function PlayApp() {
         initialStep={setupStep}
         onConnectSpotify={spotify.connect}
         onDisconnectSpotify={spotify.disconnect}
+        hits={hits}
         onBuildMix={buildMix}
         onLoadPlaylist={handleLoadPlaylist}
         onLoadPlaylistById={handleLoadPlaylistById}

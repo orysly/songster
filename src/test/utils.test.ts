@@ -4,7 +4,8 @@ import type { SpotifyDevice } from "../types/spotify";
 import { listUserPlaylists } from "../services/spotifyApi";
 import { pickDevice } from "../utils/devices";
 import { ALL_ERAS, ALL_GENRES, isYearInEras } from "../data/builtinPlaylists";
-import { ALL_HITS, findHits, pickHits } from "../data/hits";
+import { BUILT_IN_HITS, findHits, pickHits } from "../data/hits";
+import { toHits } from "../services/songCatalog";
 import { chooseSong } from "../services/songLookup";
 import { getRandomSnippetStartMs, shuffleTracks } from "../utils/deck";
 import { calculateRoundScore, getNextPlayerIndex, getWinner } from "../utils/scoring";
@@ -216,7 +217,7 @@ describe("Spotify playback and playlists", () => {
 
 describe("hit collection", () => {
   it("has valid, unique songs", () => {
-    const bad = ALL_HITS.filter(
+    const bad = BUILT_IN_HITS.filter(
       ({ track, genres }) =>
         !isYearInEras(track.releaseYear, ALL_ERAS) ||
         !track.title ||
@@ -224,20 +225,26 @@ describe("hit collection", () => {
         genres.some((genre) => !ALL_GENRES.includes(genre))
     );
     expect(bad.map(({ track }) => track.id)).toEqual([]);
-    const ids = ALL_HITS.map(({ track }) => track.id);
+    const ids = BUILT_IN_HITS.map(({ track }) => track.id);
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   });
 
   it("spreads a mix over the decades and leaves out songs already in the deck", () => {
-    const mix = pickHits(findHits([], []), 60);
+    const mix = pickHits(findHits(BUILT_IN_HITS, [], []), 60);
     ALL_ERAS.forEach((era) => expect(mix.filter((song) => isYearInEras(song.releaseYear, [era]))).toHaveLength(10));
-    const again = pickHits(findHits([], [], mix), 60);
+    const again = pickHits(findHits(BUILT_IN_HITS, [], [], mix), 60);
     expect(again.some((song) => mix.some((other) => other.id === song.id))).toBe(false);
-    expect(findHits(["1980s"], ["Disco"]).every(({ track }) => track.releaseYear >= 1980 && track.releaseYear < 1990)).toBe(true);
+    expect(findHits(BUILT_IN_HITS, ["1980s"], ["Disco"]).every(({ track }) => track.releaseYear >= 1980 && track.releaseYear < 1990)).toBe(true);
+  });
+
+  it("skips broken rows in the online list", () => {
+    const row = { year: 1999, artist: "Cher", title: "Believe", genres: ["Pop", "Polka"] };
+    const hits = toHits([row, { ...row, genres: ["Polka"] }, { ...row, title: "" }]);
+    expect(hits.map(({ track, genres }) => [track.title, track.releaseYear, genres])).toEqual([["Believe", 1999, ["Pop"]]]);
   });
 
   it("finds the studio recording by the right artist", () => {
-    const wanted = ALL_HITS.find(({ track }) => track.title === "Another Brick in the Wall, Pt. 2")!.track;
+    const wanted = BUILT_IN_HITS.find(({ track }) => track.title === "Another Brick in the Wall, Pt. 2")!.track;
     const result = (id: string, name: string, artist: string, album = "The Wall") => ({
       id, name, uri: `spotify:track:${id}`, duration_ms: 200000, artists: [{ name: artist }], album: { name: album }
     });
@@ -251,7 +258,7 @@ describe("hit collection", () => {
       ])
     ).toBe(studio);
     expect(chooseSong(wanted, [result("other", "Money", "Pink Floyd")])).toBeNull();
-    const hungarian = ALL_HITS.find(({ track }) => track.artists[0] === "Kovács Kati")!.track;
+    const hungarian = BUILT_IN_HITS.find(({ track }) => track.artists[0] === "Kovács Kati")!.track;
     expect(chooseSong(hungarian, [result("kati", hungarian.title, "Kati Kovács", "Album")])?.id).toBe("kati");
   });
 });

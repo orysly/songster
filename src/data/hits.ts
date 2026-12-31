@@ -776,7 +776,6 @@ const HITS = `
 2001|Diana Krall|The Look of Love|Jazz
 2003|Jamie Cullum|All at Sea|Jazz
 2003|Jamie Cullum|Twentysomething|Jazz
-2008|Melody Gardot|Worrisome Heart|Jazz
 2008|Caravan Palace|Jolie coquine|Jazz,Electronic
 2010|Adele|Rolling in the Deep|Pop
 2011|Adele|Someone Like You|Pop
@@ -939,7 +938,7 @@ const HITS = `
 1967|Zalatnay Sarolta|Nem várok holnapig|Hungarian
 1967|Zalatnay Sarolta|Kis butám|Hungarian
 1969|Zalatnay Sarolta|Tölcsért csinálok a kezemből|Hungarian
-1968|Szécsi Pál|Csak egy tánc volt|Hungarian
+1967|Szécsi Pál|Csak egy tánc volt|Hungarian
 1968|Omega|Trombitás Frédi|Hungarian
 1968|Omega|Ha én szél lehetnék|Hungarian
 1969|Omega|Gyöngyhajú lány|Hungarian
@@ -952,7 +951,7 @@ const HITS = `
 1972|Kovács Kati|Add már, uram, az esőt!|Hungarian
 1974|Kovács Kati|Rock and roller|Hungarian
 1974|Kovács Kati|Nálad lenni újra jó lenne|Hungarian
-1971|Szécsi Pál|Egy szál harangvirág|Hungarian
+1970|Szécsi Pál|Egy szál harangvirág|Hungarian
 1972|Locomotiv GT|Ringasd el magad|Hungarian
 1973|Locomotiv GT|Miénk itt a tér|Hungarian
 1973|Locomotiv GT|Gyere, gyere ki a hegyoldalba|Hungarian
@@ -968,7 +967,7 @@ const HITS = `
 1981|Hungária|Limbó hintó|Hungarian
 1981|Karthago|Apáink útján|Hungarian
 1983|Dolly Roll|Vakáció-ó-ó|Hungarian
-1983|R-GO|Szeretlek is meg nem is|Hungarian
+1985|R-GO|Szeretlek is meg nem is|Hungarian
 1985|Bikini|Ezt nem tudom másképp mondani|Hungarian
 1987|Bikini|Adj helyet magad mellett|Hungarian
 1987|Bikini|Mondd el|Hungarian
@@ -1034,31 +1033,36 @@ export function songKey(title: string, artist: string): string {
   return `${simplify(artist)}:${simplify(title.split(/ - |\(|\[/)[0] || title)}`;
 }
 
-export const ALL_HITS: Hit[] = HITS.trim()
+export function makeHit(year: number, artist: string, title: string, genres: Genre[]): Hit {
+  return {
+    genres,
+    track: {
+      id: `hit-${songKey(title, artist)}`,
+      title,
+      artists: [artist],
+      releaseDate: String(year),
+      releaseYear: year,
+      // Stands in until Spotify gives the real length; short enough for any clip start to exist.
+      durationMs: 120_000,
+      spotifyUri: "",
+      spotifyUrl: "",
+      previewUrl: null,
+      isOriginalDateResolved: true
+    }
+  };
+}
+
+/** Used until the online list has loaded, and whenever it cannot be reached. */
+export const BUILT_IN_HITS: Hit[] = HITS.trim()
   .split("\n")
   .map((line) => {
     const [year, artist, title, genres] = line.split("|");
-    return {
-      genres: genres.split(",") as Genre[],
-      track: {
-        id: `hit-${songKey(title, artist)}`,
-        title,
-        artists: [artist],
-        releaseDate: year,
-        releaseYear: Number(year),
-        // Stands in until Spotify gives the real length; short enough for any clip start to exist.
-        durationMs: 120_000,
-        spotifyUri: "",
-        spotifyUrl: "",
-        previewUrl: null,
-        isOriginalDateResolved: true
-      }
-    };
+    return makeHit(Number(year), artist, title, genres.split(",") as Genre[]);
   });
 
-export function findHits(eras: Era[], genres: Genre[], exclude: Track[] = []): Hit[] {
+export function findHits(hits: Hit[], eras: Era[], genres: Genre[], exclude: Track[] = []): Hit[] {
   const taken = new Set(exclude.map((track) => songKey(track.title, track.artists[0] ?? "")));
-  return ALL_HITS.filter(
+  return hits.filter(
     ({ track, genres: own }) =>
       isYearInEras(track.releaseYear, eras) &&
       (genres.length === 0 || own.some((genre) => genres.includes(genre))) &&
