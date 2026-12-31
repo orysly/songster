@@ -77,21 +77,21 @@ h3 {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
-/* The record */
-.disc-shine {
-  transform-origin: 100px 100px;
+/* Melodino */
+.dino-shine {
+  transform-origin: 88px 122px;
 }
-.disc-spin .disc-shine {
+.dino-dance .dino-shine {
   animation: spin 2.4s linear infinite;
 }
-.disc-spin .disc-face {
-  transform-origin: 100px 100px;
+.dino-dance .dino-head {
+  transform-origin: 112px 104px;
   animation: bop 0.6s ease-in-out infinite alternate;
 }
-.disc-shake {
+.dino-shake {
   animation: shake 0.14s linear infinite alternate;
 }
-.disc-blink {
+.dino-blink {
   transform-box: fill-box;
   transform-origin: center;
   animation: blink 4.5s infinite;

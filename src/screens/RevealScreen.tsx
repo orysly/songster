@@ -1,11 +1,11 @@
 import { GameHeader } from "../components/game/GameHeader";
 import { Button } from "../components/shared/Button";
-import { Disc } from "../components/shared/Disc";
+import { Dino } from "../components/shared/Dino";
 import { Stage } from "../components/shared/Stage";
 import { Switch } from "../components/shared/Switch";
 import type { GameState, Player } from "../types/game";
 import { getNextPlayerIndex } from "../utils/scoring";
-import { describeSlot, sleeveStyle, voteOptions } from "../utils/slots";
+import { describeSlot, sleeveStyle } from "../utils/slots";
 import { getCorrectInsertionRange } from "../utils/timelineRules";
 
 type Props = {
@@ -25,29 +25,26 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
   const track = turn.currentTrack;
   if (!track) return null;
   const correct = Boolean(turn.placementCorrect);
-  const slot = turn.selectedInsertionIndex ?? 0;
-  const options = voteOptions(currentPlayer.timeline, slot);
-  const bettors = state.players.filter((player) => turn.challenges[player.id]);
+  // With double or nothing, naming the song still softens the loss.
+  const canNameSong = correct || turn.doubleOrNothing;
   const nextPlayer = state.players[getNextPlayerIndex(state.players, turn.currentPlayerIndex)];
-  // applyPoints runs with the button below, so a finishing score is known before the tap.
-  const someoneWins = state.players.some((player) => {
-    const earned = player.id === currentPlayer.id ? turn.pointsAwarded : (turn.challengePointsAwarded[player.id] ?? 0);
-    return player.score + earned >= state.settings.targetScore;
-  });
+  // The button below applies the points, so work out here whether that ends the game.
+  const gameOver =
+    currentPlayer.score + turn.pointsAwarded >= state.settings.targetScore || state.deck.length === 0;
 
   return (
     <Stage
       header={
         <GameHeader
           players={state.players}
-          currentPlayerId={currentPlayer.id}
+          activePlayerId={currentPlayer.id}
           targetScore={state.settings.targetScore}
           onQuit={onQuit}
         />
       }
       footer={
         <Button onClick={onFinishTurn}>
-          <span className="truncate">{someoneWins ? "See who won" : `Pass the phone to ${nextPlayer.name}`}</span>
+          <span className="truncate">{gameOver ? "See who won" : `Next: ${nextPlayer.name}’s turn`}</span>
         </Button>
       }
     >
@@ -66,7 +63,7 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
             {track.releaseYear}
           </span>
         </div>
-        <Disc mood={correct ? "happy" : "sad"} className="absolute -bottom-5 -right-14 w-24" />
+        <Dino mood={correct ? "happy" : "sad"} className="absolute -bottom-5 -right-16 w-24" />
       </div>
       <div className="mt-5 text-center">
         <h1 className="text-3xl [overflow-wrap:anywhere]">{track.title}</h1>
@@ -88,22 +85,22 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
         ) : null}
       </div>
 
-      <section className="mt-4 rounded-3xl bg-panel px-5 py-3">
-        <h2 className="pt-2 text-xl [overflow-wrap:anywhere]">Did {currentPlayer.name} also name…</h2>
-        <Switch
-          label="The artist"
-          checked={turn.artistCorrect}
-          onChange={(value) => onToggle("artistCorrect", value)}
-        />
-        <Switch
-          label="The title"
-          checked={turn.titleCorrect}
-          onChange={(value) => onToggle("titleCorrect", value)}
-        />
-      </section>
+      {canNameSong ? (
+        <section className="mt-4 rounded-3xl bg-panel px-5 py-3">
+          <h2 className="pt-2 text-xl [overflow-wrap:anywhere]">Did {currentPlayer.name} also name…</h2>
+          <Switch
+            label="The artist"
+            checked={turn.artistCorrect}
+            onChange={(value) => onToggle("artistCorrect", value)}
+          />
+          <Switch label="The title" checked={turn.titleCorrect} onChange={(value) => onToggle("titleCorrect", value)} />
+        </section>
+      ) : (
+        <p className="mt-2 text-center text-[15px] text-quiet">Artist and title only count in the right spot.</p>
+      )}
 
       <section className="mt-5" aria-label="Points this round">
-        <div className="flex items-center gap-3 border-b border-line py-2">
+        <div className="flex items-center gap-3 py-2">
           <p className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{currentPlayer.name}</span>
             {turn.doubleOrNothing ? (
@@ -119,21 +116,6 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
             {signed(turn.pointsAwarded)}
           </span>
         </div>
-        {bettors.map((player) => {
-          const points = turn.challengePointsAwarded[player.id] ?? 0;
-          const bet = options.find((option) => option.vote === turn.challenges[player.id]);
-          return (
-            <div key={player.id} className="flex min-h-12 items-center gap-3 border-b border-line last:border-0">
-              <p className="min-w-0 flex-1 truncate">
-                <span className="font-semibold">{player.name}</span>{" "}
-                <span className="text-[15px] text-quiet">{bet?.vote === "correct" ? "agreed" : `said ${bet?.label.toLowerCase()}`}</span>
-              </p>
-              <span className={`font-display text-xl font-extrabold tabular-nums ${points > 0 ? "text-good" : "text-bad"}`}>
-                {signed(points)}
-              </span>
-            </div>
-          );
-        })}
       </section>
     </Stage>
   );

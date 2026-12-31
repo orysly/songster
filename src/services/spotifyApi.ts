@@ -54,7 +54,7 @@ export async function spotifyFetch<T>(
         }
         if (url.includes("/me/playlists") || url.includes("/playlists/")) {
           throw new Error(
-            "Spotify blocked playlist access. In Development Mode, Songster can import playlists you own or collaborate on. Copy the songs into one of your own playlists, then load that playlist."
+            "Spotify blocked playlist access. In Development Mode, Melodino can import playlists you own or collaborate on. Copy the songs into one of your own playlists, then load that playlist."
           );
         }
         throw new Error("Spotify blocked this request. Disconnect and connect again, then try once more.");

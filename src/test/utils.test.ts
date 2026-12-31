@@ -3,9 +3,13 @@ import type { Track } from "../types/game";
 import type { SpotifyDevice } from "../types/spotify";
 import { listUserPlaylists } from "../services/spotifyApi";
 import { pickDevice } from "../utils/devices";
+import { ALL_ERAS, ALL_GENRES, isYearInEras } from "../data/builtinPlaylists";
+import { BUILT_IN_HITS, findHits, pickHits } from "../data/hits";
+import { toHits } from "../services/songCatalog";
+import { chooseSong } from "../services/songLookup";
 import { getRandomSnippetStartMs, shuffleTracks } from "../utils/deck";
 import { calculateRoundScore, getNextPlayerIndex, getWinner } from "../utils/scoring";
-import { describeSlot, voteOptions } from "../utils/slots";
+import { describeSlot } from "../utils/slots";
 import {
   getCorrectInsertionRange,
   insertTrackIntoTimeline,
@@ -127,8 +131,8 @@ describe("scoring", () => {
   it("awards independent points for timeline, artist, and title in standard mode", () => {
     // 0 correct = 0
     expect(calculateRoundScore({ placementCorrect: false, artistCorrect: false, titleCorrect: false })).toBe(0);
-    // 2 correct = 10 (artist + title correct, placement wrong)
-    expect(calculateRoundScore({ placementCorrect: false, artistCorrect: true, titleCorrect: true })).toBe(10);
+    // Artist and title count for nothing when the placement is wrong
+    expect(calculateRoundScore({ placementCorrect: false, artistCorrect: true, titleCorrect: true })).toBe(0);
     // 1 correct = 5
     expect(calculateRoundScore({ placementCorrect: true, artistCorrect: false, titleCorrect: false })).toBe(5);
     // 3 correct = 15
@@ -166,11 +170,6 @@ describe("slot wording", () => {
     expect(describeSlot(timeline, 2)).toBe("in 1991 or after");
   });
 
-  it("only offers bets that can win", () => {
-    expect(voteOptions(timeline, 0).map((option) => option.vote)).toEqual(["correct", "after"]);
-    expect(voteOptions(timeline, 1).map((option) => option.vote)).toEqual(["before", "correct", "after"]);
-    expect(voteOptions(timeline, 2).map((option) => option.vote)).toEqual(["before", "correct"]);
-  });
 });
 
 describe("Spotify playback and playlists", () => {
@@ -213,5 +212,53 @@ describe("Spotify playback and playlists", () => {
       ["old", 7],
       ["bare", null]
     ]);
+  });
+});
+
+describe("hit collection", () => {
+  it("has valid, unique songs", () => {
+    const bad = BUILT_IN_HITS.filter(
+      ({ track, genres }) =>
+        !isYearInEras(track.releaseYear, ALL_ERAS) ||
+        !track.title ||
+        genres.length === 0 ||
+        genres.some((genre) => !ALL_GENRES.includes(genre))
+    );
+    expect(bad.map(({ track }) => track.id)).toEqual([]);
+    const ids = BUILT_IN_HITS.map(({ track }) => track.id);
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+  });
+
+  it("spreads a mix over the decades and leaves out songs already in the deck", () => {
+    const mix = pickHits(findHits(BUILT_IN_HITS, [], []), 60);
+    ALL_ERAS.forEach((era) => expect(mix.filter((song) => isYearInEras(song.releaseYear, [era]))).toHaveLength(10));
+    const again = pickHits(findHits(BUILT_IN_HITS, [], [], mix), 60);
+    expect(again.some((song) => mix.some((other) => other.id === song.id))).toBe(false);
+    expect(findHits(BUILT_IN_HITS, ["1980s"], ["Disco"]).every(({ track }) => track.releaseYear >= 1980 && track.releaseYear < 1990)).toBe(true);
+  });
+
+  it("skips broken rows in the online list", () => {
+    const row = { year: 1999, artist: "Cher", title: "Believe", genres: ["Pop", "Polka"] };
+    const hits = toHits([row, { ...row, genres: ["Polka"] }, { ...row, title: "" }]);
+    expect(hits.map(({ track, genres }) => [track.title, track.releaseYear, genres])).toEqual([["Believe", 1999, ["Pop"]]]);
+  });
+
+  it("finds the studio recording by the right artist", () => {
+    const wanted = BUILT_IN_HITS.find(({ track }) => track.title === "Another Brick in the Wall, Pt. 2")!.track;
+    const result = (id: string, name: string, artist: string, album = "The Wall") => ({
+      id, name, uri: `spotify:track:${id}`, duration_ms: 200000, artists: [{ name: artist }], album: { name: album }
+    });
+    const studio = result("studio", "Another Brick in the Wall, Pt. 2 - 2011 Remaster", "Pink Floyd");
+    expect(
+      chooseSong(wanted, [
+        result("cover", "Another Brick in the Wall, Pt. 2", "Karaoke Kings"),
+        result("live", "Another Brick in the Wall, Pt. 2 - Live", "Pink Floyd", "Pulse"),
+        result("part1", "Another Brick in the Wall, Pt. 1", "Pink Floyd"),
+        studio
+      ])
+    ).toBe(studio);
+    expect(chooseSong(wanted, [result("other", "Money", "Pink Floyd")])).toBeNull();
+    const hungarian = BUILT_IN_HITS.find(({ track }) => track.artists[0] === "Kovács Kati")!.track;
+    expect(chooseSong(hungarian, [result("kati", hungarian.title, "Kati Kovács", "Album")])?.id).toBe("kati");
   });
 });

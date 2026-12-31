@@ -1,6 +1,6 @@
-# Songster
+# Melodino
 
-Songster is a private, local, one-device party game for Spotify Premium hosts. A host connects Spotify, loads a playlist, and players take turns placing hidden mystery tracks into their own release-year timelines.
+Melodino is a private, local, one-device party game for Spotify Premium hosts. A host connects Spotify, loads a playlist, and players take turns placing hidden mystery tracks into their own release-year timelines.
 
 The app does not download, cache, modify, re-host, or expose Spotify audio. It uses Spotify playback control and keeps metadata hidden until each reveal.
 
@@ -13,6 +13,19 @@ The app does not download, cache, modify, re-host, or expose Spotify audio. It u
 
 Routes live in the hash so `/` stays the Spotify redirect URI and any static host works. `npm run dev` also offers a silent
 test deck on the music step, for working on the UI without Spotify.
+
+## The song list
+
+"Make a mix" deals from about 1,000 well-known songs, evenly over the decades. The list is the `melodino_songs` table in the
+Critty Supabase project (`supabase/critty/melodino_songs.sql`): change a year or add a song there and the game has it the next
+time it opens. The year is
+when the song first came out, on an album or as a single. `year_source` says what it was compared with; empty means not yet.
+The public can only read the table.
+
+`src/data/hits.ts` is the same list built into the app, used until the table has loaded or when it cannot be reached.
+
+Spotify is only asked for a song shortly before its turn, and songs it does not have are swapped out silently. The older
+`verified_tracks` table and `#admin` are not used by the game.
 
 ## Requirements
 
@@ -64,7 +77,7 @@ npm run build
 
 Open the app in Safari, then use Share → Add to Home Screen. iOS requires an explicit tap before Spotify audio can play, especially after playback transfer. If playback is blocked, tap Play again.
 
-Some phone browsers cannot run Spotify's web player. Songster then plays through the host's Spotify app instead, which
+Some phone browsers cannot run Spotify's web player. Melodino then plays through the host's Spotify app instead, which
 has to have been used recently to be found. The app may show the song's name on the lock screen.
 
 ## Spotify Limitations

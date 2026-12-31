@@ -20,7 +20,8 @@ export function calculateRoundScore({
     }
   }
 
-  // Standard mode: independent points for every correct guess
+  // Artist and title only count when the song is in the right spot.
+  if (!placementCorrect) return 0;
   return correctCount * 5;
 }
 

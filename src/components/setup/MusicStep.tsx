@@ -1,11 +1,12 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ALL_ERAS, ALL_GENRES, ERA_YEAR_RANGES, type Era, type Genre } from "../../data/builtinPlaylists";
+import { findHits, MIX_SIZE, type Hit } from "../../data/hits";
 import type { PlaylistMeta } from "../../types/game";
 import type { SpotifyAuthStatus, UserPlaylistOption } from "../../types/spotify";
 import { sleeveStyle } from "../../utils/slots";
 import { Button } from "../shared/Button";
-import { Disc } from "../shared/Disc";
+import { Dino } from "../shared/Dino";
 import { ErrorBanner } from "../shared/ErrorBanner";
 import { Segmented } from "../shared/Segmented";
 
@@ -13,14 +14,13 @@ export type MusicStepProps = {
   spotifyStatus: SpotifyAuthStatus;
   error: string | null;
   loading: boolean;
-  /** Songs confirmed so far while a mix is being built, or null when idle. */
-  mixProgress: number | null;
   userPlaylistsLoading: boolean;
   userPlaylists: UserPlaylistOption[];
   playlists: PlaylistMeta[];
   onConnectSpotify: () => void;
   onDisconnectSpotify: () => void;
-  onBuildMix: (eras: Era[], genres: Genre[]) => Promise<void>;
+  hits: Hit[];
+  onBuildMix: (eras: Era[], genres: Genre[]) => void;
   onLoadPlaylist: (input: string) => Promise<void>;
   onLoadPlaylistById: (playlistId: string) => Promise<void>;
   onLoadUserPlaylists: () => Promise<void>;
@@ -28,7 +28,7 @@ export type MusicStepProps = {
   onRemovePlaylist: (playlistId: string) => void;
 };
 
-const chip = "min-h-11 rounded-full px-4 text-[15px] font-semibold transition disabled:opacity-50";
+const chip = "min-h-11 rounded-full px-4 text-[15px] font-semibold transition";
 
 export function MusicStep(props: MusicStepProps) {
   const connected = props.spotifyStatus === "connected";
@@ -59,21 +59,22 @@ function ConnectSpotify({ spotifyStatus, onConnectSpotify }: MusicStepProps) {
   return (
     <>
       <p className="mt-3 text-quiet">
-        Songs play from the host’s Spotify, so this phone needs a Premium account. Nobody else has to sign in.
+        Connect Spotify to play your own playlists, or mix hits by decade and genre. Only the host signs in, with a
+        Premium account.
       </p>
-      <Disc mood={connecting ? "listening" : "idle"} className="mx-auto my-8 w-48" />
+      <Dino mood={connecting ? "listening" : "idle"} className="mx-auto my-8 w-48" />
       <Button disabled={connecting || spotifyStatus === "missingConfig"} onClick={onConnectSpotify}>
         {connecting ? "Connecting…" : "Connect Spotify"}
       </Button>
       {spotifyStatus === "missingConfig" ? (
-        <p className="mt-3 text-center text-sm text-bad">This copy of Songster has no Spotify client ID set up.</p>
+        <p className="mt-3 text-center text-sm text-bad">This copy of Melodino has no Spotify client ID set up.</p>
       ) : null}
     </>
   );
 }
 
 function ChooseMusic(props: MusicStepProps) {
-  const [source, setSource] = useState<"mix" | "playlist">("mix");
+  const [source, setSource] = useState<"mix" | "playlist">("playlist");
   return (
     <>
       <div className="mt-6">
@@ -82,8 +83,8 @@ function ChooseMusic(props: MusicStepProps) {
           value={source}
           onChange={setSource}
           options={[
-            { value: "mix", label: "Make a mix" },
-            { value: "playlist", label: "Your playlists" }
+            { value: "playlist", label: "Your playlists" },
+            { value: "mix", label: "Make a mix" }
           ]}
         />
       </div>
@@ -96,11 +97,16 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((candidate) => candidate !== item) : [...list, item];
 }
 
-function MixBuilder({ loading, mixProgress, playlists, onBuildMix }: MusicStepProps) {
+function MixBuilder({ hits, playlists, onBuildMix }: MusicStepProps) {
   const [eras, setEras] = useState<Era[]>([]);
   const [genres, setGenres] = useState<Genre[]>([]);
-  const building = mixProgress !== null;
-  const everything = eras.length === 0 && genres.length === 0;
+  const available = findHits(
+    hits,
+    eras,
+    genres,
+    playlists.flatMap((playlist) => playlist.tracks)
+  ).length;
+  const size = Math.min(MIX_SIZE, available);
 
   return (
     <>
@@ -113,8 +119,7 @@ function MixBuilder({ loading, mixProgress, playlists, onBuildMix }: MusicStepPr
               key={era}
               type="button"
               aria-pressed={selected}
-              disabled={building}
-              className={`min-h-14 rounded-xl font-display text-xl font-extrabold transition disabled:opacity-50 ${
+              className={`min-h-14 rounded-xl font-display text-xl font-extrabold transition ${
                 selected ? "" : "bg-panel text-quiet"
               }`}
               style={selected ? sleeveStyle(Number(ERA_YEAR_RANGES[era].slice(0, 4))) : undefined}
@@ -134,7 +139,6 @@ function MixBuilder({ loading, mixProgress, playlists, onBuildMix }: MusicStepPr
               key={genre}
               type="button"
               aria-pressed={selected}
-              disabled={building}
               className={`${chip} ${selected ? "bg-ink text-ground" : "bg-panel text-quiet"}`}
               onClick={() => setGenres(toggle(genres, genre))}
             >
@@ -143,26 +147,19 @@ function MixBuilder({ loading, mixProgress, playlists, onBuildMix }: MusicStepPr
           );
         })}
       </div>
-      {building ? (
-        <div role="status" className="mt-7 flex items-center gap-4 rounded-3xl bg-panel p-4">
-          <Disc mood="listening" className="h-14 w-14 shrink-0" />
-          <p>
-            <span className="block font-semibold">Digging through the crates…</span>
-            <span className="text-[15px] text-quiet">
-              {mixProgress === 0 ? "Checking release years" : `${mixProgress} songs ready`}
-            </span>
-          </p>
-        </div>
-      ) : (
-        <Button
-          className="mt-7"
-          variant={playlists.length > 0 ? "secondary" : "primary"}
-          disabled={loading}
-          onClick={() => void onBuildMix(eras, genres)}
-        >
-          {everything ? "Mix hits from every decade" : "Make this mix"}
-        </Button>
-      )}
+      <Button
+        className="mt-7"
+        variant={playlists.length > 0 ? "secondary" : "primary"}
+        disabled={size === 0}
+        onClick={() => onBuildMix(eras, genres)}
+      >
+        {size === 0 ? "No songs match" : `Add ${size} ${size === 1 ? "hit" : "hits"}`}
+      </Button>
+      {eras.length === 0 && genres.length === 0 ? (
+        <p className="mt-3 text-center text-sm text-quiet">
+          Choose decades or genres, or just add hits from all of them.
+        </p>
+      ) : null}
     </>
   );
 }
@@ -229,7 +226,9 @@ function PlaylistPicker({
                 onClick={() => void onLoadPlaylistById(playlist.id)}
               >
                 <span className="min-w-0 flex-1 truncate font-semibold">{playlist.name}</span>
-                <span className="text-sm text-quiet">{added ? "Added" : playlist.trackCount === null ? "" : `${playlist.trackCount} songs`}</span>
+                <span className="text-sm text-quiet">
+                  {added ? "Added" : playlist.trackCount === null ? "" : `${playlist.trackCount} songs`}
+                </span>
               </button>
             </li>
           );
@@ -238,7 +237,11 @@ function PlaylistPicker({
       {!userPlaylistsLoading && userPlaylists.length === 0 ? (
         <p className="py-3 text-quiet">No playlists of your own found.</p>
       ) : null}
-      {loading ? <p role="status" className="mt-3 text-quiet">Adding songs…</p> : null}
+      {loading ? (
+        <p role="status" className="mt-3 text-quiet">
+          Adding songs…
+        </p>
+      ) : null}
     </>
   );
 }

@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icons/icon-192.svg", "icons/icon-512.svg", "icons/icon-180.png"],
       manifest: {
-        name: "Songster",
-        short_name: "Songster",
+        name: "Melodino",
+        short_name: "Melodino",
         description: "A party game for one phone. Hear a song, guess when it came out.",
         theme_color: "#2436d9",
         background_color: "#2436d9",

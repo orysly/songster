@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getValidAccessToken } from "../services/spotifyAuth";
 import { listDevices, pausePlayback, startPlayback, transferPlayback } from "../services/spotifyApi";
 import { createSpotifyPlayer } from "../services/spotifyPlayback";
-import type { Track } from "../types/game";
 import type { PlaybackError, SpotifyPlayer } from "../types/spotify";
 import { pickDevice } from "../utils/devices";
 
@@ -118,7 +117,12 @@ export function useSpotifyPlayer(enabled: boolean) {
   }, []);
 
   const playSnippet = useCallback(
-    async (track: Track, startMs: number, snippetSeconds: 15 | 30 | 45) => {
+    async (
+      /** Null means Spotify does not have the song; the caller deals with that. */
+      findUri: (token: string) => Promise<string | null>,
+      startMs: number,
+      snippetSeconds: 15 | 30 | 45
+    ) => {
       // iOS only unlocks audio inside the tap itself, so this has to come before anything is awaited.
       void playerRef.current?.activateElement?.()?.catch(() => {});
 
@@ -142,6 +146,9 @@ export function useSpotifyPlayer(enabled: boolean) {
           return false;
         }
 
+        const uri = await findUri(token);
+        if (isStale() || !uri) return false;
+
         const browserDevice = await waitForBrowserPlayer();
         if (isStale()) return false;
         if (premiumErrorRef.current) {
@@ -152,14 +159,14 @@ export function useSpotifyPlayer(enabled: boolean) {
         let started = false;
         if (browserDevice) {
           try {
-            await startPlayback(token, browserDevice, track.spotifyUri, startMs);
+            await startPlayback(token, browserDevice, uri, startMs);
             started = true;
           } catch {
             // A player that has only just connected can be unknown to Spotify until playback moves to it.
             try {
               await transferPlayback(token, browserDevice);
               if (isStale()) return false;
-              await startPlayback(token, browserDevice, track.spotifyUri, startMs);
+              await startPlayback(token, browserDevice, uri, startMs);
               started = true;
             } catch (err) {
               console.warn("Playing in the browser failed", err);
@@ -178,7 +185,7 @@ export function useSpotifyPlayer(enabled: boolean) {
             });
             return false;
           }
-          await startPlayback(token, device.id, track.spotifyUri, startMs);
+          await startPlayback(token, device.id, uri, startMs);
         }
 
         if (isStale()) {
@@ -203,7 +210,8 @@ export function useSpotifyPlayer(enabled: boolean) {
         setIsPlaying(false);
         setError({
           kind: "playbackFailed",
-          message: err instanceof Error && !(err instanceof TypeError) ? err.message : "Spotify could not play this song."
+          message:
+            err instanceof Error && !(err instanceof TypeError) ? err.message : "Spotify could not play this song."
         });
         return false;
       } finally {
