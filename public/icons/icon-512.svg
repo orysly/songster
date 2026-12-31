@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Songster app icon">
-  <rect width="512" height="512" rx="112" fill="#09090b"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#fafafa" stroke-width="34"/>
-  <circle cx="256" cy="256" r="38" fill="#fafafa"/>
-  <path d="M170 202c50-38 122-38 172 0M170 310c50 38 122 38 172 0" fill="none" stroke="#a1a1aa" stroke-width="28" stroke-linecap="round"/>
-  <path d="M376 132v168" fill="none" stroke="#fafafa" stroke-width="34" stroke-linecap="round"/>
-  <circle cx="344" cy="344" r="38" fill="#fafafa"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200" role="img" aria-label="Songster">
+  <rect width="200" height="200" fill="#2436d9"/>
+  <g transform="translate(24 24) scale(.76)">
+    <circle cx="100" cy="100" r="98" fill="#141414"/>
+    <g fill="none" stroke="#343434" stroke-width="2"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="70"/></g>
+    <g fill="#fff" opacity=".13"><path d="M100 100 38 24A98 98 0 0 1 70 7z"/><path d="M100 100 162 176A98 98 0 0 1 130 193z"/></g>
+    <circle cx="100" cy="100" r="54" fill="#aab4ff"/>
+    <ellipse cx="83" cy="91" rx="6" ry="9" fill="#141414"/><ellipse cx="117" cy="91" rx="6" ry="9" fill="#141414"/>
+    <path d="M85 112q15 14 30 0" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+  </g>
 </svg>

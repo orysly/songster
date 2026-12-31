@@ -4,6 +4,16 @@ Songster is a private, local, one-device party game for Spotify Premium hosts. A
 
 The app does not download, cache, modify, re-host, or expose Spotify audio. It uses Spotify playback control and keeps metadata hidden until each reveal.
 
+## Pages
+
+- `/` landing page
+- `#how-it-works` swipeable rules
+- `#play` setup (players, music, ready) and the game itself
+- `#admin` song database builder; not linked from the app
+
+Routes live in the hash so `/` stays the Spotify redirect URI and any static host works. `npm run dev` also offers a silent
+test deck on the music step, for working on the UI without Spotify.
+
 ## Requirements
 
 - Node.js 20+

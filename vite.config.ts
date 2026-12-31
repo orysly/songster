@@ -7,17 +7,18 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icons/icon-192.svg", "icons/icon-512.svg"],
+      includeAssets: ["icons/icon-192.svg", "icons/icon-512.svg", "icons/icon-180.png"],
       manifest: {
         name: "Songster",
         short_name: "Songster",
-        description: "A one-phone Spotify timeline guessing game.",
-        theme_color: "#09090b",
-        background_color: "#09090b",
+        description: "A party game for one phone. Hear a song, guess when it came out.",
+        theme_color: "#2436d9",
+        background_color: "#2436d9",
         display: "standalone",
         orientation: "portrait",
         scope: "/",
-        start_url: "/",
+        id: "/",
+        start_url: "/#play",
         icons: [
           {
             src: "/icons/icon-192.svg",
@@ -34,7 +35,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,ico}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
         navigateFallback: "/index.html",
         runtimeCaching: [
           {
