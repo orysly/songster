@@ -59,7 +59,7 @@ function ConnectSpotify({ spotifyStatus, onConnectSpotify }: MusicStepProps) {
   return (
     <>
       <p className="mt-3 text-quiet">
-        Songs play from the host’s Spotify, so this phone needs a Premium account. Nobody else has to sign in.
+        Connect Spotify to play your own playlists, or mix hits by decade and genre. Only the host signs in, with a Premium account.
       </p>
       <Disc mood={connecting ? "listening" : "idle"} className="mx-auto my-8 w-48" />
       <Button disabled={connecting || spotifyStatus === "missingConfig"} onClick={onConnectSpotify}>
@@ -73,7 +73,7 @@ function ConnectSpotify({ spotifyStatus, onConnectSpotify }: MusicStepProps) {
 }
 
 function ChooseMusic(props: MusicStepProps) {
-  const [source, setSource] = useState<"mix" | "playlist">("mix");
+  const [source, setSource] = useState<"mix" | "playlist">("playlist");
   return (
     <>
       <div className="mt-6">
@@ -82,8 +82,8 @@ function ChooseMusic(props: MusicStepProps) {
           value={source}
           onChange={setSource}
           options={[
-            { value: "mix", label: "Make a mix" },
-            { value: "playlist", label: "Your playlists" }
+            { value: "playlist", label: "Your playlists" },
+            { value: "mix", label: "Make a mix" }
           ]}
         />
       </div>

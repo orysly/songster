@@ -11,6 +11,25 @@ const tag = "rounded-2xl bg-cobalt px-5 py-3 text-white font-display text-2xl fo
 
 const SLIDES: Slide[] = [
   {
+    title: "Bring your playlists",
+    body: "Play with the songs you all know from your own Spotify playlists. Or let Songster mix the hits for you.",
+    picture: (
+      <div className="grid w-64 gap-2 text-left">
+        {["Road trip", "Kitchen disco", "Our wedding"].map((name, index) => (
+          <div
+            key={name}
+            className={`flex items-center gap-3 rounded-2xl p-2.5 pr-4 font-display text-xl font-extrabold ${
+              index === 1 ? "-mx-4 bg-cobalt text-white" : "bg-panel"
+            }`}
+          >
+            <Disc mood={index === 1 ? "happy" : "idle"} className="w-14 shrink-0" />
+            {name}
+          </div>
+        ))}
+      </div>
+    )
+  },
+  {
     title: "Press play",
     body: "On your turn, tap the record. A mystery song plays for the whole room.",
     picture: <Disc mood="listening" className="w-[min(68vw,17rem,38svh)]" />

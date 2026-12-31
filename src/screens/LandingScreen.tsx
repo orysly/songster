@@ -17,10 +17,10 @@ export function LandingScreen() {
     <main className="flex min-h-svh flex-col overflow-hidden bg-cobalt text-white">
       <div className="pt-safe mx-auto w-full max-w-xl px-5">
         <h1 className="mt-6 text-[clamp(4.2rem,21vw,8rem)] leading-[0.9]">{BRAND.productName}</h1>
-        <p className="mt-4 max-w-sm text-xl leading-snug">
-          Hear a song, guess when it came out, and build your timeline before your friends do.
+        <p className="mt-4 max-w-sm text-xl leading-snug [text-wrap:balance]">
+          Hear a song and guess when it came out.
         </p>
-        <p className="mt-2 text-xl font-bold">One phone is enough.</p>
+        <p className="mt-2 max-w-sm text-xl font-bold leading-snug">Bring your own Spotify playlists. One phone is enough.</p>
       </div>
 
       <div aria-hidden="true" className="relative mx-auto my-auto w-full max-w-xl pb-12 pt-6">
