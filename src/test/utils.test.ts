@@ -4,8 +4,8 @@ import type { SpotifyDevice } from "../types/spotify";
 import { listUserPlaylists } from "../services/spotifyApi";
 import { pickDevice } from "../utils/devices";
 import { getRandomSnippetStartMs, shuffleTracks } from "../utils/deck";
-import { calculateRoundScore, getBettingOrder, getNextPlayerIndex, getWinner } from "../utils/scoring";
-import { describeSlot, voteOptions } from "../utils/slots";
+import { calculateRoundScore, getNextPlayerIndex, getWinner } from "../utils/scoring";
+import { describeSlot } from "../utils/slots";
 import {
   getCorrectInsertionRange,
   insertTrackIntoTimeline,
@@ -146,15 +146,6 @@ describe("scoring", () => {
     expect(calculateRoundScore({ placementCorrect: false, artistCorrect: false, titleCorrect: false, doubleOrNothing: true })).toBe(-15);
   });
 
-  it("ends the betting round with the player whose turn is next", () => {
-    const players = ["A", "B", "C", "D"].map((name) => ({ id: name, name, score: 0, timeline: [], hasUsedDoubleOrNothing: false }));
-    const order = (current: number, count = 4) =>
-      getBettingOrder(players.slice(0, count), current).map((player) => player.name).join("");
-    expect(order(0)).toBe("DCB");
-    expect(order(3)).toBe("CBA");
-    expect(order(1, 2)).toBe("A");
-  });
-
   it("rotates players and finds a winner", () => {
     const players = [
       { id: "a", name: "A", score: 5, timeline: [], hasUsedDoubleOrNothing: false },
@@ -175,11 +166,6 @@ describe("slot wording", () => {
     expect(describeSlot(timeline, 2)).toBe("in 1991 or after");
   });
 
-  it("only offers bets that can win", () => {
-    expect(voteOptions(timeline, 0).map((option) => option.vote)).toEqual(["correct", "after"]);
-    expect(voteOptions(timeline, 1).map((option) => option.vote)).toEqual(["before", "correct", "after"]);
-    expect(voteOptions(timeline, 2).map((option) => option.vote)).toEqual(["before", "correct"]);
-  });
 });
 
 describe("Spotify playback and playlists", () => {

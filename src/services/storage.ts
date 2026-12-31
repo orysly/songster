@@ -21,6 +21,8 @@ export function loadGameState(): GameState | null {
     if (parsed.version !== GAME_VERSION) return null;
     return {
       ...parsed.state,
+      // Games saved while players could still bet: go back to placing the song.
+      phase: (parsed.state.phase as string) === "challenge" ? "playing" : parsed.state.phase,
       playlists: (parsed.state.playlists ?? (parsed.state.playlist ? [parsed.state.playlist] : [])).map((playlist) => ({
         ...playlist,
         tracks: playlist.tracks ?? []

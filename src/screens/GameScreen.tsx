@@ -8,7 +8,6 @@ import { Stage } from "../components/shared/Stage";
 import { Switch } from "../components/shared/Switch";
 import type { GameState, Player } from "../types/game";
 import type { PlaybackError } from "../types/spotify";
-import { getBettingOrder } from "../utils/scoring";
 
 type Props = {
   state: GameState;
@@ -44,7 +43,6 @@ export function GameScreen({
   onClearPlaybackError
 }: Props) {
   const [double, setDouble] = useState(false);
-  const firstBettor = getBettingOrder(state.players, state.turn.currentPlayerIndex)[0];
   const { selectedInsertionIndex: selected, hasPlayedSnippet } = state.turn;
   const { allowReplay, snippetSeconds } = state.settings;
   const replayBlocked = hasPlayedSnippet && !allowReplay;
@@ -87,7 +85,7 @@ export function GameScreen({
             ) : null}
             <p className="text-center text-[15px]">Know the artist or title? Say it out loud now.</p>
             <Button onClick={() => onLockPlacement(double && !currentPlayer.hasUsedDoubleOrNothing)}>
-              <span className="truncate">Lock it in, pass to {firstBettor.name}</span>
+              Lock it in
             </Button>
           </>
         )

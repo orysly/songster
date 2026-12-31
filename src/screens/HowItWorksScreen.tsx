@@ -38,20 +38,6 @@ const SLIDES: Slide[] = [
     )
   },
   {
-    title: "Bet on your friends",
-    body: "Pass the phone round. Everyone says if the song is earlier, later, or right there. Win 2 or lose 2.",
-    picture: (
-      <div className="grid justify-items-center gap-5">
-        <MysterySleeve className="w-32" />
-        <div className="flex gap-2">
-          <span className={`${tag} !bg-panel !px-4 !text-xl !text-ink`}>Earlier</span>
-          <span className={`${tag} !px-4 !text-xl`}>Agree</span>
-          <span className={`${tag} !bg-panel !px-4 !text-xl !text-ink`}>Later</span>
-        </div>
-      </div>
-    )
-  },
-  {
     title: "Double or nothing",
     body: "Once per game, risk it. Get year, artist and title all right for 30 points. Every miss costs you 5.",
     picture: (

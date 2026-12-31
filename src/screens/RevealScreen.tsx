@@ -5,7 +5,7 @@ import { Stage } from "../components/shared/Stage";
 import { Switch } from "../components/shared/Switch";
 import type { GameState, Player } from "../types/game";
 import { getNextPlayerIndex } from "../utils/scoring";
-import { describeSlot, sleeveStyle, voteOptions } from "../utils/slots";
+import { describeSlot, sleeveStyle } from "../utils/slots";
 import { getCorrectInsertionRange } from "../utils/timelineRules";
 
 type Props = {
@@ -27,15 +27,10 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
   const correct = Boolean(turn.placementCorrect);
   // With double or nothing, naming the song still softens the loss.
   const canNameSong = correct || turn.doubleOrNothing;
-  const slot = turn.selectedInsertionIndex ?? 0;
-  const options = voteOptions(currentPlayer.timeline, slot);
-  const bettors = state.players.filter((player) => turn.challenges[player.id]);
   const nextPlayer = state.players[getNextPlayerIndex(state.players, turn.currentPlayerIndex)];
-  // applyPoints runs with the button below, so a finishing score is known before the tap.
-  const someoneWins = state.players.some((player) => {
-    const earned = player.id === currentPlayer.id ? turn.pointsAwarded : (turn.challengePointsAwarded[player.id] ?? 0);
-    return player.score + earned >= state.settings.targetScore;
-  });
+  // The button below applies the points, so work out here whether that ends the game.
+  const gameOver =
+    currentPlayer.score + turn.pointsAwarded >= state.settings.targetScore || state.deck.length === 0;
 
   return (
     <Stage
@@ -48,14 +43,9 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
         />
       }
       footer={
-        <>
-          {!someoneWins ? (
-            <p className="truncate text-center text-sm text-quiet">{nextPlayer.name}, keep the phone. You’re next.</p>
-          ) : null}
-          <Button onClick={onFinishTurn}>
-            <span className="truncate">{someoneWins ? "See who won" : `Start ${nextPlayer.name}’s turn`}</span>
-          </Button>
-        </>
+        <Button onClick={onFinishTurn}>
+          <span className="truncate">{gameOver ? "See who won" : `Next: ${nextPlayer.name}’s turn`}</span>
+        </Button>
       }
     >
       <div className="pop relative mx-auto w-48 [@media(max-height:700px)]:w-40">
@@ -110,7 +100,7 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
       )}
 
       <section className="mt-5" aria-label="Points this round">
-        <div className="flex items-center gap-3 border-b border-line py-2">
+        <div className="flex items-center gap-3 py-2">
           <p className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{currentPlayer.name}</span>
             {turn.doubleOrNothing ? (
@@ -126,25 +116,6 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
             {signed(turn.pointsAwarded)}
           </span>
         </div>
-        {bettors.map((player) => {
-          const points = turn.challengePointsAwarded[player.id] ?? 0;
-          const bet = options.find((option) => option.vote === turn.challenges[player.id]);
-          return (
-            <div key={player.id} className="flex min-h-12 items-center gap-3 border-b border-line last:border-0">
-              <p className="min-w-0 flex-1 truncate">
-                <span className="font-semibold">{player.name}</span>{" "}
-                <span className="text-[15px] text-quiet">
-                  {bet?.vote === "correct" ? "agreed" : `said ${bet?.label.toLowerCase()}`}
-                </span>
-              </p>
-              <span
-                className={`font-display text-xl font-extrabold tabular-nums ${points > 0 ? "text-good" : "text-bad"}`}
-              >
-                {signed(points)}
-              </span>
-            </div>
-          );
-        })}
       </section>
     </Stage>
   );

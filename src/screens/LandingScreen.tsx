@@ -6,7 +6,7 @@ import { BRAND } from "../config/brand";
 import { ROUTES } from "../hooks/useRoute";
 import { loadGameState } from "../services/storage";
 
-const IN_PROGRESS = ["playing", "challenge", "tension", "reveal"];
+const IN_PROGRESS = ["playing", "tension", "reveal"];
 const YEARS = [1965, 1984, 1999, 2007, 2016];
 
 /** One screen: what it is, what it looks like, and one way in. */
@@ -18,7 +18,7 @@ export function LandingScreen() {
       <div className="pt-safe mx-auto w-full max-w-xl px-5">
         <h1 className="mt-6 text-[clamp(4.2rem,21vw,8rem)] leading-[0.9]">{BRAND.productName}</h1>
         <p className="mt-4 max-w-sm text-xl leading-snug">
-          Hear a song, guess when it came out, and bet on your friends getting it wrong.
+          Hear a song, guess when it came out, and build your timeline before your friends do.
         </p>
         <p className="mt-2 text-xl font-bold">One phone is enough.</p>
       </div>

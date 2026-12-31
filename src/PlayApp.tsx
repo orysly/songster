@@ -9,7 +9,6 @@ import { searchItunesReleaseDate } from "./services/itunesApi";
 import { fetchOriginalReleaseDate, loadDynamicSearch } from "./services/spotifyApi";
 import { cacheVerifiedTracks, fetchCachedTracks } from "./services/supabaseClient";
 import { generateSearchQueries, isYearInEras, type Era, type Genre } from "./data/builtinPlaylists";
-import { ChallengeScreen } from "./screens/ChallengeScreen";
 import { GameScreen } from "./screens/GameScreen";
 import { HandoffScreen } from "./screens/HandoffScreen";
 import { RevealScreen } from "./screens/RevealScreen";
@@ -31,8 +30,8 @@ export function PlayApp() {
   const [mixError, setMixError] = useState<string | null>(null);
   // Setup opens on the players, except right after a Spotify sign-in (music) or an ended game (summary).
   const [setupStep, setSetupStep] = useState(() => (isSpotifyRedirect() ? 1 : 0));
-  // Only the first turn needs a hand-off; after that the next player bets last and keeps the phone.
-  const [startHandoff, setStartHandoff] = useState(false);
+  // The phone changes hands at the start of every turn, but not after a skipped song.
+  const [handoff, setHandoff] = useState(false);
   const [offline, setOffline] = useState(!navigator.onLine);
 
   useEffect(() => {
@@ -261,6 +260,7 @@ export function PlayApp() {
 
   async function finishTurn() {
     await player.pause();
+    setHandoff(true);
     game.actions.applyPoints();
     game.actions.nextPlayer();
   }
@@ -316,12 +316,12 @@ export function PlayApp() {
     if (currentPlayer) {
       switch (state.phase) {
         case "playing":
-          if (startHandoff) {
+          if (handoff) {
             return (
               <HandoffScreen
                 name={currentPlayer.name}
-                detail="You’re first. Everyone else, get comfortable."
-                onReady={() => setStartHandoff(false)}
+                detail="It’s your turn to guess."
+                onReady={() => setHandoff(false)}
               />
             );
           }
@@ -341,15 +341,6 @@ export function PlayApp() {
               onSkipTrack={skipTrack}
               onQuit={abortGame}
               onClearPlaybackError={player.clearError}
-            />
-          );
-        case "challenge":
-          return (
-            <ChallengeScreen
-              state={state}
-              currentPlayer={currentPlayer}
-              onSubmit={actions.submitChallengeVotes}
-              onQuit={abortGame}
             />
           );
         case "tension":
@@ -372,7 +363,7 @@ export function PlayApp() {
           state={state}
           winner={game.winner}
           onPlayAgain={() => {
-            setStartHandoff(true);
+            setHandoff(true);
             actions.playAgainSamePlayers();
           }}
           onNewGame={() => {
@@ -408,7 +399,7 @@ export function PlayApp() {
         onRemovePlayer={actions.removePlayer}
         onSettingsChange={actions.updateSettings}
         onStart={() => {
-          setStartHandoff(true);
+          setHandoff(true);
           actions.startGame();
         }}
       />
