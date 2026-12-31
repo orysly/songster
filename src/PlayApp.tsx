@@ -10,6 +10,7 @@ import { cacheVerifiedTracks, fetchCachedTracks } from "./services/supabaseClien
 import { generateSearchQueries, isYearInEras, type Era, type Genre } from "./data/builtinPlaylists";
 import { ChallengeScreen } from "./screens/ChallengeScreen";
 import { GameScreen } from "./screens/GameScreen";
+import { HandoffScreen } from "./screens/HandoffScreen";
 import { RevealScreen } from "./screens/RevealScreen";
 import { SetupScreen } from "./screens/SetupScreen";
 import { TensionScreen } from "./screens/TensionScreen";
@@ -27,6 +28,8 @@ export function PlayApp() {
   const player = useSpotifyPlayer(spotify.status === "connected");
   const [mixProgress, setMixProgress] = useState<number | null>(null);
   const [mixError, setMixError] = useState<string | null>(null);
+  // Only the first turn needs a hand-off; after that the next player bets last and keeps the phone.
+  const [startHandoff, setStartHandoff] = useState(false);
   const [offline, setOffline] = useState(!navigator.onLine);
 
   useEffect(() => {
@@ -134,7 +137,7 @@ export function PlayApp() {
     } else {
       searchQueries = generateSearchQueries(eras, genres);
     }
-    
+
     // Execute all queries in parallel and attach the era/genre metadata to each track
     const resultsWithMeta = await Promise.all(
       searchQueries.map(async (sq) => {
@@ -145,9 +148,9 @@ export function PlayApp() {
 
     // Combine all tracks and attach metadata
     const rawTracksWithMeta = resultsWithMeta
-      .flatMap(r => r.res ? r.res.tracks.map(t => ({ track: t, era: r.era, genre: r.genre })) : [])
-      .filter((item, index, self) => self.findIndex(t => t.track.id === item.track.id) === index);
-      
+      .flatMap((r) => (r.res ? r.res.tracks.map((t) => ({ track: t, era: r.era, genre: r.genre })) : []))
+      .filter((item, index, self) => self.findIndex((t) => t.track.id === item.track.id) === index);
+
     // Shuffle the raw pool
     rawTracksWithMeta.sort(() => Math.random() - 0.5);
 
@@ -161,7 +164,7 @@ export function PlayApp() {
         chunk.map(async (item) => {
           const { track } = item;
           let result = null;
-          
+
           try {
             // Check iTunes first
             result = await searchItunesReleaseDate(track.title, track.artists[0] ?? "");
@@ -175,7 +178,10 @@ export function PlayApp() {
               const year = result.releaseYear;
               // STRICT ERA CHECK: Only allow if it belongs in the selected decades
               if (isYearInEras(year, eras)) {
-                return { ...item, track: { ...track, releaseDate: result.releaseDate, releaseYear: year, isOriginalDateResolved: true } };
+                return {
+                  ...item,
+                  track: { ...track, releaseDate: result.releaseDate, releaseYear: year, isOriginalDateResolved: true }
+                };
               }
               return null; // Silent discard: fell outside selected eras
             }
@@ -192,17 +198,17 @@ export function PlayApp() {
           validTracksWithMeta.push(verifiedItem);
         }
       }
-      
+
       setMixProgress(validTracksWithMeta.length);
 
       // Crucial: Wait 600ms between batches to prevent iTunes 429 Too Many Requests
       if (validTracksWithMeta.length < TARGET_COUNT) {
-        await new Promise(r => setTimeout(r, 600));
+        await new Promise((r) => setTimeout(r, 600));
       }
     }
 
     if (validTracksWithMeta.length > 0) {
-      const validTracks = validTracksWithMeta.map(item => item.track);
+      const validTracks = validTracksWithMeta.map((item) => item.track);
       addToDeck(
         {
           id: `curated-${Date.now()}`,
@@ -213,7 +219,7 @@ export function PlayApp() {
         },
         validTracks
       );
-      
+
       // STEP 3: Push newly verified tracks to Supabase to grow the cache!
       cacheVerifiedTracks(validTracksWithMeta).catch(console.error);
     }
@@ -277,13 +283,13 @@ export function PlayApp() {
       const resolveDate = async () => {
         try {
           const token = spotify.accessToken ?? (await spotify.refreshToken());
-          
+
           let result = await searchItunesReleaseDate(track.title, track.artists[0] ?? "");
-          
+
           if (!result && token && track.isrc) {
             result = await fetchOriginalReleaseDate(track.isrc, token);
           }
-          
+
           if (active && result) {
             game.actions.updateTrackReleaseDate(track.id, result.releaseDate, result.releaseYear);
           }
@@ -306,6 +312,15 @@ export function PlayApp() {
     if (currentPlayer) {
       switch (state.phase) {
         case "playing":
+          if (startHandoff) {
+            return (
+              <HandoffScreen
+                name={currentPlayer.name}
+                detail="You’re first. Everyone else, get comfortable."
+                onReady={() => setStartHandoff(false)}
+              />
+            );
+          }
           return (
             <GameScreen
               key={state.turn.currentTrack?.id}
@@ -352,7 +367,10 @@ export function PlayApp() {
         <WinnerScreen
           state={state}
           winner={game.winner}
-          onPlayAgain={actions.playAgainSamePlayers}
+          onPlayAgain={() => {
+            setStartHandoff(true);
+            actions.playAgainSamePlayers();
+          }}
           onNewGame={actions.newGame}
         />
       );
@@ -381,7 +399,10 @@ export function PlayApp() {
         onEditPlayer={actions.editPlayer}
         onRemovePlayer={actions.removePlayer}
         onSettingsChange={actions.updateSettings}
-        onStart={actions.startGame}
+        onStart={() => {
+          setStartHandoff(true);
+          actions.startGame();
+        }}
       />
     );
   }

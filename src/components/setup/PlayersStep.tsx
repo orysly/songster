@@ -16,7 +16,7 @@ export function PlayersStep({ players, onAdd, onEdit, onRemove }: Props) {
   return (
     <>
       <h1 className="text-5xl">Who’s playing?</h1>
-      <p className="mt-3 text-quiet">Two or more. You’ll pass one phone around.</p>
+      <p className="mt-3 text-quiet">Add everyone in the order you’re sitting. You’ll pass one phone around.</p>
       <ul className="mt-8">
         {players.map((player, index) => (
           <li key={player.id} className="rise flex items-center gap-3 border-b border-line">

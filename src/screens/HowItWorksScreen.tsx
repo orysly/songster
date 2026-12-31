@@ -28,7 +28,7 @@ const SLIDES: Slide[] = [
   },
   {
     title: "Say it out loud",
-    body: "Know the artist? The title? Call them out before the reveal for 5 more points each.",
+    body: "Name the artist and title before you lock in. If your spot is right, each one adds 5 points.",
     picture: (
       <div className="relative">
         <Disc mood="happy" className="w-[min(60vw,14rem,32svh)]" />
@@ -39,7 +39,7 @@ const SLIDES: Slide[] = [
   },
   {
     title: "Bet on your friends",
-    body: "Not your turn? Say if the song is earlier, later, or right where it is. Win 2 or lose 2.",
+    body: "Pass the phone round. Everyone says if the song is earlier, later, or right there. Win 2 or lose 2.",
     picture: (
       <div className="grid justify-items-center gap-5">
         <MysterySleeve className="w-32" />

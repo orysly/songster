@@ -4,7 +4,7 @@ import type { SpotifyDevice } from "../types/spotify";
 import { listUserPlaylists } from "../services/spotifyApi";
 import { pickDevice } from "../utils/devices";
 import { getRandomSnippetStartMs, shuffleTracks } from "../utils/deck";
-import { calculateRoundScore, getNextPlayerIndex, getWinner } from "../utils/scoring";
+import { calculateRoundScore, getBettingOrder, getNextPlayerIndex, getWinner } from "../utils/scoring";
 import { describeSlot, voteOptions } from "../utils/slots";
 import {
   getCorrectInsertionRange,
@@ -127,8 +127,8 @@ describe("scoring", () => {
   it("awards independent points for timeline, artist, and title in standard mode", () => {
     // 0 correct = 0
     expect(calculateRoundScore({ placementCorrect: false, artistCorrect: false, titleCorrect: false })).toBe(0);
-    // 2 correct = 10 (artist + title correct, placement wrong)
-    expect(calculateRoundScore({ placementCorrect: false, artistCorrect: true, titleCorrect: true })).toBe(10);
+    // Artist and title count for nothing when the placement is wrong
+    expect(calculateRoundScore({ placementCorrect: false, artistCorrect: true, titleCorrect: true })).toBe(0);
     // 1 correct = 5
     expect(calculateRoundScore({ placementCorrect: true, artistCorrect: false, titleCorrect: false })).toBe(5);
     // 3 correct = 15
@@ -144,6 +144,15 @@ describe("scoring", () => {
     expect(calculateRoundScore({ placementCorrect: true, artistCorrect: false, titleCorrect: false, doubleOrNothing: true })).toBe(-10);
     // 0/3 correct = -15 (3 incorrect)
     expect(calculateRoundScore({ placementCorrect: false, artistCorrect: false, titleCorrect: false, doubleOrNothing: true })).toBe(-15);
+  });
+
+  it("ends the betting round with the player whose turn is next", () => {
+    const players = ["A", "B", "C", "D"].map((name) => ({ id: name, name, score: 0, timeline: [], hasUsedDoubleOrNothing: false }));
+    const order = (current: number, count = 4) =>
+      getBettingOrder(players.slice(0, count), current).map((player) => player.name).join("");
+    expect(order(0)).toBe("DCB");
+    expect(order(3)).toBe("CBA");
+    expect(order(1, 2)).toBe("A");
   });
 
   it("rotates players and finds a winner", () => {

@@ -8,6 +8,8 @@ type Props = {
   songCount: number;
   settings: GameSettings;
   onSettingsChange: (settings: Partial<GameSettings>) => void;
+  onEditPlayers: () => void;
+  onEditMusic: () => void;
 };
 
 const TARGETS = [50, 75, 100, 150];
@@ -16,16 +18,22 @@ function isIphoneBrowser(): boolean {
   return /iPhone|iPad/.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches;
 }
 
-export function ReadyStep({ players, songCount, settings, onSettingsChange }: Props) {
+export function ReadyStep({ players, songCount, settings, onSettingsChange, onEditPlayers, onEditMusic }: Props) {
   // A saved game may hold a target from the old free-form field.
   const targets = [...new Set([...TARGETS, settings.targetScore])].sort((a, b) => a - b);
   return (
     <>
-      <h1 className="text-5xl">All set</h1>
-      <p className="mt-3 text-quiet">
-        {players.map((player) => player.name).join(", ")}. {songCount} songs.
-      </p>
-      <h2 className="mb-3 mt-9 text-xl">First to</h2>
+      <h1 className="text-5xl">Ready to play?</h1>
+      <div className="mt-5">
+        <SummaryRow
+          title={players.map((player) => player.name).join(", ")}
+          detail={`${players[0].name} goes first`}
+          editLabel="Change players"
+          onEdit={onEditPlayers}
+        />
+        <SummaryRow title={`${songCount} songs`} detail="Shuffled" editLabel="Change music" onEdit={onEditMusic} />
+      </div>
+      <h2 className="mb-3 mt-7 text-xl">First to</h2>
       <Segmented
         label="Points needed to win"
         value={settings.targetScore}
@@ -55,5 +63,24 @@ export function ReadyStep({ players, songCount, settings, onSettingsChange }: Pr
         {isIphoneBrowser() ? <span className="mt-2 block">For full screen, tap Share, then Add to Home Screen.</span> : null}
       </p>
     </>
+  );
+}
+
+function SummaryRow(props: { title: string; detail: string; editLabel: string; onEdit: () => void }) {
+  return (
+    <div className="flex min-h-16 items-center gap-3 border-b border-line">
+      <p className="min-w-0 flex-1">
+        <span className="block truncate font-semibold">{props.title}</span>
+        <span className="block truncate text-sm text-quiet">{props.detail}</span>
+      </p>
+      <button
+        type="button"
+        aria-label={props.editLabel}
+        className="min-h-11 shrink-0 text-[15px] font-semibold text-accent"
+        onClick={props.onEdit}
+      >
+        Change
+      </button>
+    </div>
   );
 }

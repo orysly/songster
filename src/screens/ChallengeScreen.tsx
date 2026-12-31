@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { GameHeader } from "../components/game/GameHeader";
 import { Timeline } from "../components/game/Timeline";
-import { Button } from "../components/shared/Button";
 import { Stage } from "../components/shared/Stage";
 import type { GameState, Player } from "../types/game";
+import { getBettingOrder } from "../utils/scoring";
 import { describeSlot, voteOptions, type Vote } from "../utils/slots";
+import { HandoffScreen } from "./HandoffScreen";
 
 type Props = {
   state: GameState;
@@ -13,68 +14,84 @@ type Props = {
   onQuit: () => void;
 };
 
+/** The phone goes round the table; each player bets with one tap. The last one holds it for the reveal. */
 export function ChallengeScreen({ state, currentPlayer, onSubmit, onQuit }: Props) {
   const [votes, setVotes] = useState<Record<string, Vote>>({});
-  const challengers = state.players.filter((player) => player.id !== currentPlayer.id);
-  const waiting = challengers.filter((player) => !votes[player.id]);
+  const [turn, setTurn] = useState(0);
+  const [handedOver, setHandedOver] = useState(false);
+  const bettors = getBettingOrder(state.players, state.turn.currentPlayerIndex);
+  const bettor = bettors[turn];
+  const previous = bettors[turn - 1];
   const slot = state.turn.selectedInsertionIndex ?? 0;
-  const options = voteOptions(currentPlayer.timeline, slot);
+  const claim = describeSlot(currentPlayer.timeline, slot);
+
+  if (!handedOver) {
+    return (
+      <HandoffScreen
+        key={bettor.id}
+        name={bettor.name}
+        detail={`Time to bet on ${currentPlayer.name}’s guess.`}
+        onReady={() => setHandedOver(true)}
+        backLabel={previous ? `Change ${previous.name}’s bet` : undefined}
+        onBack={
+          previous
+            ? () => {
+                setTurn(turn - 1);
+                setHandedOver(true);
+              }
+            : undefined
+        }
+      />
+    );
+  }
+
+  function bet(vote: Vote) {
+    const next = { ...votes, [bettor.id]: vote };
+    setVotes(next);
+    if (turn === bettors.length - 1) {
+      onSubmit(next);
+      return;
+    }
+    setTurn(turn + 1);
+    setHandedOver(false);
+  }
 
   return (
     <Stage
       header={
         <GameHeader
           players={state.players}
-          currentPlayerId={currentPlayer.id}
+          activePlayerId={bettor.id}
           targetScore={state.settings.targetScore}
           onQuit={onQuit}
         />
       }
       footer={
-        <Button disabled={waiting.length > 0} onClick={() => onSubmit(votes)}>
-          {waiting.length === 0
-            ? "Reveal the song"
-            : waiting.length === 1
-              ? `Waiting for ${waiting[0].name}`
-              : `Waiting for ${waiting.length} bets`}
-        </Button>
+        <div className="flex gap-2">
+          {voteOptions(currentPlayer.timeline, slot).map(({ vote, label, detail }) => (
+            <button
+              key={vote}
+              type="button"
+              className="min-h-24 min-w-0 flex-1 rounded-3xl bg-ink px-1 text-ground transition active:scale-[0.97]"
+              onClick={() => bet(vote)}
+            >
+              <span className="block font-display text-2xl font-extrabold">{label}</span>
+              <span className="block text-sm opacity-75">{detail}</span>
+            </button>
+          ))}
+        </div>
       }
     >
-      <h1 className="text-center text-4xl [overflow-wrap:anywhere]">Is {currentPlayer.name} right?</h1>
+      <h1 className="text-center text-4xl [overflow-wrap:anywhere]">
+        {bettor.name}, is {currentPlayer.name} right?
+      </h1>
       <p className="mt-3 text-center text-quiet">
-        {currentPlayer.name} says it came out{" "}
-        <strong className="text-ink">{describeSlot(currentPlayer.timeline, slot)}</strong>. Everyone else, place a bet:
-        +2 if you’re right, −2 if not.
+        {currentPlayer.name} says it came out <strong className="text-ink">{claim}</strong>.
       </p>
-      <div className="mt-6">
+      <div className="my-auto py-6">
         <Timeline timeline={currentPlayer.timeline} selectedIndex={slot} />
       </div>
-      <div className="mt-6 grid gap-6">
-        {challengers.map((challenger) => (
-          <fieldset key={challenger.id}>
-            <legend className="mb-2 font-display text-xl font-extrabold">{challenger.name}</legend>
-            <div className="flex gap-2">
-              {options.map(({ vote, label, detail }) => {
-                const selected = votes[challenger.id] === vote;
-                return (
-                  <button
-                    key={vote}
-                    type="button"
-                    aria-pressed={selected}
-                    className={`min-h-16 min-w-0 flex-1 rounded-2xl px-1 transition active:scale-[0.97] ${
-                      selected ? "bg-ink text-ground" : "bg-panel"
-                    }`}
-                    onClick={() => setVotes((current) => ({ ...current, [challenger.id]: vote }))}
-                  >
-                    <span className="block font-semibold">{label}</span>
-                    <span className={`block text-sm ${selected ? "opacity-75" : "text-quiet"}`}>{detail}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
-      </div>
+      <p className="text-center text-[15px] text-quiet">Tap your bet. Right is +2, wrong is −2.</p>
     </Stage>
   );
 }

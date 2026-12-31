@@ -8,7 +8,7 @@ import { Stage } from "../components/shared/Stage";
 import { Switch } from "../components/shared/Switch";
 import type { GameState, Player } from "../types/game";
 import type { PlaybackError } from "../types/spotify";
-import { describeSlot } from "../utils/slots";
+import { getBettingOrder } from "../utils/scoring";
 
 type Props = {
   state: GameState;
@@ -44,6 +44,7 @@ export function GameScreen({
   onClearPlaybackError
 }: Props) {
   const [double, setDouble] = useState(false);
+  const firstBettor = getBettingOrder(state.players, state.turn.currentPlayerIndex)[0];
   const { selectedInsertionIndex: selected, hasPlayedSnippet } = state.turn;
   const { allowReplay, snippetSeconds } = state.settings;
   const replayBlocked = hasPlayedSnippet && !allowReplay;
@@ -64,7 +65,7 @@ export function GameScreen({
       header={
         <GameHeader
           players={state.players}
-          currentPlayerId={currentPlayer.id}
+          activePlayerId={currentPlayer.id}
           targetScore={state.settings.targetScore}
           onQuit={onQuit}
         />
@@ -79,12 +80,15 @@ export function GameScreen({
             {!currentPlayer.hasUsedDoubleOrNothing ? (
               <Switch
                 label="Double or nothing"
-                detail="Get year, artist and title for +30. Lose 5 for each miss. Once per game."
+                detail="All three right: +30. Each miss: −5. Once per game."
                 checked={double}
                 onChange={setDouble}
               />
             ) : null}
-            <Button onClick={() => onLockPlacement(double && !currentPlayer.hasUsedDoubleOrNothing)}>Lock it in</Button>
+            <p className="text-center text-[15px]">Know the artist or title? Say it out loud now.</p>
+            <Button onClick={() => onLockPlacement(double && !currentPlayer.hasUsedDoubleOrNothing)}>
+              <span className="truncate">Lock it in, pass to {firstBettor.name}</span>
+            </Button>
           </>
         )
       }
@@ -138,17 +142,11 @@ export function GameScreen({
           selectedIndex={selected}
           onSelect={onSelectInsertion}
         />
-        <p className="mt-3 min-h-[3em] text-center text-[15px] text-quiet">
-          {selected === null ? (
-            "Know the artist or title? Say it for +5 each."
-          ) : (
-            <>
-              You’re saying it came out{" "}
-              <strong className="text-ink">{describeSlot(currentPlayer.timeline, selected)}</strong>. Artist and title
-              are +5 each, so say them now.
-            </>
-          )}
-        </p>
+        {selected === null ? (
+          <p className="mt-3 text-center text-[15px] text-quiet">
+            The right spot is +5. So are artist and title, if the spot is right.
+          </p>
+        ) : null}
       </section>
     </Stage>
   );
