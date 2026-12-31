@@ -5,19 +5,17 @@ import { Logo } from "../components/shared/Logo";
 import { MysterySleeve, Sleeve } from "../components/shared/Sleeve";
 import { ROUTES } from "../hooks/useRoute";
 
-type Slide = { color: string; title: string; body: string; picture: ReactNode };
+type Slide = { title: string; body: string; picture: ReactNode };
 
-const tag = "rounded-2xl bg-white px-5 py-3 font-display text-2xl font-extrabold";
+const tag = "rounded-2xl bg-cobalt px-5 py-3 text-white font-display text-2xl font-extrabold";
 
 const SLIDES: Slide[] = [
   {
-    color: "#ffc933",
     title: "Press play",
     body: "On your turn, tap the record. A mystery song plays for the whole room.",
     picture: <Disc mood="listening" className="w-[min(68vw,17rem,38svh)]" />
   },
   {
-    color: "#ff7fa8",
     title: "Find its place",
     body: "Everyone builds their own timeline. Slide the song in where you think it belongs, for 5 points.",
     picture: (
@@ -29,7 +27,6 @@ const SLIDES: Slide[] = [
     )
   },
   {
-    color: "#3fc4b1",
     title: "Say it out loud",
     body: "Know the artist? The title? Call them out before the reveal for 5 more points each.",
     picture: (
@@ -41,22 +38,20 @@ const SLIDES: Slide[] = [
     )
   },
   {
-    color: "#ff8f45",
     title: "Bet on your friends",
     body: "Not your turn? Say if the song is earlier, later, or right where it is. Win 2 or lose 2.",
     picture: (
       <div className="grid justify-items-center gap-5">
         <MysterySleeve className="w-32" />
         <div className="flex gap-2">
-          <span className={`${tag} !px-4 !text-xl`}>Earlier</span>
-          <span className={`${tag} !bg-night !px-4 !text-xl text-white`}>Agree</span>
-          <span className={`${tag} !px-4 !text-xl`}>Later</span>
+          <span className={`${tag} !bg-panel !px-4 !text-xl !text-ink`}>Earlier</span>
+          <span className={`${tag} !px-4 !text-xl`}>Agree</span>
+          <span className={`${tag} !bg-panel !px-4 !text-xl !text-ink`}>Later</span>
         </div>
       </div>
     )
   },
   {
-    color: "#6c9bff",
     title: "Double or nothing",
     body: "Once per game, risk it. Get year, artist and title all right for 30 points. Every miss costs you 5.",
     picture: (
@@ -68,17 +63,16 @@ const SLIDES: Slide[] = [
     )
   },
   {
-    color: "#b196ff",
     title: "First to 100 wins",
     body: "Or 50, if dinner’s almost ready. You choose before you start.",
     picture: (
       <div className="flex items-end gap-2 text-center font-display text-3xl font-extrabold">
-        <div className="grid h-24 w-24 place-items-center rounded-t-2xl bg-white">64</div>
+        <div className="grid h-24 w-24 place-items-center rounded-t-2xl bg-panel">64</div>
         <div>
           <Disc mood="happy" className="mx-auto mb-2 w-24" />
-          <div className="grid h-40 w-24 place-items-center rounded-t-2xl bg-night text-white">100</div>
+          <div className="grid h-40 w-24 place-items-center rounded-t-2xl bg-cobalt text-white">100</div>
         </div>
-        <div className="grid h-16 w-24 place-items-center rounded-t-2xl bg-white">47</div>
+        <div className="grid h-16 w-24 place-items-center rounded-t-2xl bg-panel">47</div>
       </div>
     )
   }
@@ -104,10 +98,7 @@ export function HowItWorksScreen() {
   }, [current]);
 
   return (
-    <main
-      className="flex h-dvh flex-col text-night transition-colors duration-500"
-      style={{ backgroundColor: SLIDES[current].color }}
-    >
+    <main className="flex h-dvh flex-col">
       <h1 className="sr-only">How Songster works</h1>
       <header className="pt-safe mx-auto flex w-full max-w-5xl items-center justify-between px-5">
         <Logo />
@@ -155,7 +146,7 @@ export function HowItWorksScreen() {
               onClick={() => goTo(index)}
             >
               <span
-                className={`block h-2.5 rounded-full bg-night transition-all duration-300 ${
+                className={`block h-2.5 rounded-full bg-ink transition-all duration-300 ${
                   index === current ? "w-7" : "w-2.5 opacity-30"
                 }`}
               />
@@ -165,18 +156,18 @@ export function HowItWorksScreen() {
         <div className="flex gap-2">
           {current > 0 ? (
             <Button
-              className="!bg-transparent !text-night ring-2 ring-inset ring-night"
+              variant="secondary"
               onClick={() => goTo(current - 1)}
             >
               Back
             </Button>
           ) : null}
           {last ? (
-            <ButtonLink className="flex-1 !bg-night !text-white" href={ROUTES.play}>
+            <ButtonLink className="flex-1" href={ROUTES.play}>
               Start a game
             </ButtonLink>
           ) : (
-            <Button className="flex-1 !bg-night !text-white" onClick={() => goTo(current + 1)}>
+            <Button className="flex-1" onClick={() => goTo(current + 1)}>
               Next
             </Button>
           )}

@@ -14,7 +14,7 @@ export function LandingScreen() {
   const [gameInProgress] = useState(() => IN_PROGRESS.includes(loadGameState()?.phase ?? "setup"));
 
   return (
-    <main className="flex min-h-svh flex-col overflow-hidden bg-sun text-night">
+    <main className="flex min-h-svh flex-col overflow-hidden bg-cobalt text-white">
       <div className="pt-safe mx-auto w-full max-w-xl px-5">
         <h1 className="mt-6 text-[clamp(4.2rem,21vw,8rem)] leading-[0.9]">{BRAND.productName}</h1>
         <p className="mt-4 max-w-sm text-xl leading-snug">
@@ -39,10 +39,10 @@ export function LandingScreen() {
       </div>
 
       <div className="pb-safe mx-auto grid w-full max-w-xl gap-1 px-5 pt-6 text-center">
-        <ButtonLink className="!bg-night text-lg !text-white" href={ROUTES.play}>
+        <ButtonLink className="!bg-white text-lg !text-night" href={ROUTES.play}>
           {gameInProgress ? "Continue your game" : "Start a game"}
         </ButtonLink>
-        <ButtonLink variant="quiet" className="!text-base !text-night" href={ROUTES.how}>
+        <ButtonLink variant="quiet" className="!text-base !text-white" href={ROUTES.how}>
           How it works
         </ButtonLink>
         <p className="text-sm">The host needs Spotify Premium.</p>

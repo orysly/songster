@@ -2,13 +2,13 @@
   "name": "Songster",
   "short_name": "Songster",
   "description": "A party game for one phone. Hear a song, guess when it came out.",
-  "theme_color": "#ffc933",
-  "background_color": "#ffc933",
+  "theme_color": "#2436d9",
+  "background_color": "#2436d9",
   "display": "standalone",
   "orientation": "portrait",
   "scope": "/",
   "id": "/",
-  "start_url": "/#/play",
+  "start_url": "/#play",
   "icons": [
     {
       "src": "/icons/icon-192.svg",

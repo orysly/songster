@@ -18,7 +18,7 @@ export function Switch({ label, detail, checked, onChange }: Props) {
         <span className="block font-semibold">{label}</span>
         {detail ? <span className="block text-sm text-quiet">{detail}</span> : null}
       </span>
-      <span className={`h-8 w-[52px] shrink-0 rounded-full p-[3px] transition-colors ${checked ? "bg-tomato" : "bg-line"}`}>
+      <span className={`h-8 w-[52px] shrink-0 rounded-full p-[3px] transition-colors ${checked ? "bg-accent" : "bg-line"}`}>
         <span
           className={`block h-[26px] w-[26px] rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : ""}`}
         />

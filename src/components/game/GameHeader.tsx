@@ -19,7 +19,7 @@ export function GameHeader({ players, currentPlayerId, targetScore, onQuit }: Pr
           <li
             key={player.id}
             className={`flex shrink-0 items-baseline gap-1.5 border-b-[3px] py-1.5 text-[15px] ${
-              player.id === currentPlayerId ? "border-tomato font-semibold" : "border-transparent text-quiet"
+              player.id === currentPlayerId ? "border-accent font-semibold" : "border-transparent text-quiet"
             }`}
           >
             <span className="max-w-24 truncate">{player.name}</span>

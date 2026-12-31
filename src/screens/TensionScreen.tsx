@@ -78,7 +78,7 @@ export function TensionScreen({ onComplete }: Props) {
   }, []);
 
   return (
-    <main className="fixed inset-0 grid place-content-center justify-items-center gap-8 bg-[#6c9bff] text-night">
+    <main className="fixed inset-0 grid place-content-center justify-items-center gap-8 bg-cobalt text-white">
       <Disc mood="nervous" className="w-56" />
       <h1 role="status" className="text-4xl">
         And the year is…

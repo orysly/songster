@@ -1,4 +1,4 @@
-import { decadeColor } from "../../utils/slots";
+import { sleeveStyle } from "../../utils/slots";
 
 type Props = {
   year: number;
@@ -7,19 +7,19 @@ type Props = {
   className?: string;
 };
 
-/** A record sleeve in its decade's colour. */
+/** A record sleeve in its decade's shade. */
 export function Sleeve({ year, title, artworkUrl, className = "w-28" }: Props) {
   return (
     <div className={`shrink-0 ${className}`}>
       <div
-        className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-cover bg-center text-night"
-        style={{ backgroundColor: decadeColor(year), backgroundImage: artworkUrl ? `url("${artworkUrl}")` : undefined }}
+        className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-cover bg-center ring-1 ring-inset ring-white/20"
+        style={{ ...sleeveStyle(year), backgroundImage: artworkUrl ? `url("${artworkUrl}")` : undefined }}
       >
         <span
           className={`font-display text-[2rem] font-extrabold leading-none tracking-tight ${
             artworkUrl ? "rounded-lg px-2 py-1" : ""
           }`}
-          style={artworkUrl ? { backgroundColor: decadeColor(year) } : undefined}
+          style={artworkUrl ? sleeveStyle(year) : undefined}
         >
           {year}
         </span>

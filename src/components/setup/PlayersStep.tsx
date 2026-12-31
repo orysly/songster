@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import type { Player } from "../../types/game";
-import { decadeColor } from "../../utils/slots";
+import { sleeveStyle } from "../../utils/slots";
 
 type Props = {
   players: Player[];
@@ -22,8 +22,8 @@ export function PlayersStep({ players, onAdd, onEdit, onRemove }: Props) {
           <li key={player.id} className="rise flex items-center gap-3 border-b border-line">
             <span
               aria-hidden="true"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full font-display font-extrabold text-night"
-              style={{ backgroundColor: decadeColor(1960 + (index % 7) * 10) }}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full font-display font-extrabold"
+              style={sleeveStyle(1960 + (index % 7) * 10)}
             >
               {player.name.slice(0, 1).toUpperCase()}
             </span>

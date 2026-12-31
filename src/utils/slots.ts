@@ -40,14 +40,10 @@ export function voteOptions(timeline: Track[], index: number): { vote: Vote; lab
   ];
 }
 
-/** Every decade has its own sleeve colour. All of them carry dark text. */
-export function decadeColor(year: number): string {
-  if (year < 1960) return "#dcc7a6";
-  if (year < 1970) return "#ff8f45";
-  if (year < 1980) return "#ffc933";
-  if (year < 1990) return "#ff7fa8";
-  if (year < 2000) return "#3fc4b1";
-  if (year < 2010) return "#6c9bff";
-  if (year < 2020) return "#b196ff";
-  return "#8ed66b";
+const SLEEVES = ["#eef0ff", "#dbe0ff", "#bac4ff", "#93a1ff", "#6e7eff", "#4355ee", "#2230b0", "#141c6b"];
+
+/** One blue, deepening decade by decade: older songs are pale, newer ones dark. */
+export function sleeveStyle(year: number): { backgroundColor: string; color: string } {
+  const step = Math.max(0, Math.min(SLEEVES.length - 1, Math.floor((year - 1950) / 10)));
+  return { backgroundColor: SLEEVES[step], color: step >= 5 ? "#ffffff" : "#141414" };
 }

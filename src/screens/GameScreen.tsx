@@ -110,7 +110,7 @@ export function GameScreen({
               cy="108"
               r="104"
               fill="none"
-              stroke="#ff5436"
+              stroke="rgb(var(--accent))"
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={RING}

@@ -5,7 +5,7 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      // Theme-aware tokens live in src/styles.css. `night` and `sun` are the same in both themes.
+      // Theme-aware tokens live in src/styles.css. `night` and `cobalt` are the same in both themes.
       colors: {
         ground: token("ground"),
         panel: token("panel"),
@@ -14,9 +14,9 @@ export default {
         quiet: token("quiet"),
         good: token("good"),
         bad: token("bad"),
+        accent: token("accent"),
         night: "#141414",
-        sun: "#ffc933",
-        tomato: "#ff5436"
+        cobalt: "#2436d9"
       },
       fontFamily: {
         display: ['"Gabarito Variable"', "ui-rounded", "system-ui", "sans-serif"]

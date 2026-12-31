@@ -5,7 +5,7 @@ import { Stage } from "../components/shared/Stage";
 import { Switch } from "../components/shared/Switch";
 import type { GameState, Player } from "../types/game";
 import { getNextPlayerIndex } from "../utils/scoring";
-import { decadeColor, describeSlot, voteOptions } from "../utils/slots";
+import { describeSlot, sleeveStyle, voteOptions } from "../utils/slots";
 import { getCorrectInsertionRange } from "../utils/timelineRules";
 
 type Props = {
@@ -53,15 +53,15 @@ export function RevealScreen({ state, currentPlayer, onToggle, onFinishTurn, onQ
     >
       <div className="pop relative mx-auto w-48 [@media(max-height:700px)]:w-40">
         <div
-          className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-cover bg-center text-night"
+          className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-cover bg-center"
           style={{
-            backgroundColor: decadeColor(track.releaseYear),
+            ...sleeveStyle(track.releaseYear),
             backgroundImage: track.artworkUrl ? `url("${track.artworkUrl}")` : undefined
           }}
         >
           <span
             className={`font-display text-6xl font-extrabold tracking-tight ${track.artworkUrl ? "rounded-xl px-3 pb-1" : ""}`}
-            style={track.artworkUrl ? { backgroundColor: decadeColor(track.releaseYear) } : undefined}
+            style={track.artworkUrl ? sleeveStyle(track.releaseYear) : undefined}
           >
             {track.releaseYear}
           </span>

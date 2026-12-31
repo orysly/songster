@@ -45,7 +45,7 @@ function Face({ mood }: { mood: Mood }) {
 }
 
 /** The Songster record: logo, play button and mood ring in one. */
-export function Disc({ mood = "idle", label = "#ff5436", className = "" }: Props) {
+export function Disc({ mood = "idle", label = "#aab4ff", className = "" }: Props) {
   return (
     <svg
       viewBox="0 0 200 200"

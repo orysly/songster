@@ -4,10 +4,10 @@ export type Route = "home" | "how" | "play" | "admin";
 
 // Hash routes work on any static host, and leave "/" free to stay the registered Spotify redirect URI.
 export const ROUTES: Record<Route, string> = {
-  home: "#/",
-  how: "#/how-it-works",
-  play: "#/play",
-  admin: "#/admin"
+  home: "#home",
+  how: "#how-it-works",
+  play: "#play",
+  admin: "#admin"
 };
 
 function readRoute(): Route {

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ALL_ERAS, ALL_GENRES, ERA_YEAR_RANGES, type Era, type Genre } from "../../data/builtinPlaylists";
 import type { PlaylistMeta } from "../../types/game";
 import type { SpotifyAuthStatus, UserPlaylistOption } from "../../types/spotify";
-import { decadeColor } from "../../utils/slots";
+import { sleeveStyle } from "../../utils/slots";
 import { Button } from "../shared/Button";
 import { Disc } from "../shared/Disc";
 import { ErrorBanner } from "../shared/ErrorBanner";
@@ -115,9 +115,9 @@ function MixBuilder({ loading, mixProgress, playlists, onBuildMix }: MusicStepPr
               aria-pressed={selected}
               disabled={building}
               className={`min-h-14 rounded-xl font-display text-xl font-extrabold transition disabled:opacity-50 ${
-                selected ? "text-night" : "bg-panel text-quiet"
+                selected ? "" : "bg-panel text-quiet"
               }`}
-              style={selected ? { backgroundColor: decadeColor(Number(ERA_YEAR_RANGES[era].slice(0, 4))) } : undefined}
+              style={selected ? sleeveStyle(Number(ERA_YEAR_RANGES[era].slice(0, 4))) : undefined}
               onClick={() => setEras(toggle(eras, era))}
             >
               {era}

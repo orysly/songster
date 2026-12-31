@@ -28,7 +28,7 @@ export function WinnerScreen({ state, winner, onPlayAgain, onNewGame }: Props) {
         </>
       }
     >
-      <div className="-mx-5 -mt-5 bg-sun px-5 pb-10 pt-12 text-center text-night sm:mt-0 sm:rounded-3xl">
+      <div className="-mx-5 -mt-5 bg-cobalt px-5 pb-10 pt-12 text-center text-white sm:mt-0 sm:rounded-3xl">
         <Disc mood="happy" className="pop mx-auto w-44" />
         <h1 className="mt-6 text-5xl [overflow-wrap:anywhere]">{champion ? `${champion.name} wins!` : "It’s a tie!"}</h1>
         {state.turn.deckRunOut ? <p className="mt-3">You played every song in the deck.</p> : null}

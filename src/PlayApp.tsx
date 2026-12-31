@@ -388,7 +388,7 @@ export function PlayApp() {
   return (
     <>
       {offline ? (
-        <p role="alert" className="bg-sun px-5 py-2 text-center text-[15px] font-semibold text-night">
+        <p role="alert" className="bg-cobalt px-5 py-2 text-center text-[15px] font-semibold text-white">
           You’re offline. Songs need internet to play.
         </p>
       ) : null}
