@@ -4,6 +4,7 @@ import type { SpotifyTokenSet } from "../types/spotify";
 const AUTH_URL = "https://accounts.spotify.com/authorize";
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const PUBLIC_SPOTIFY_CLIENT_ID_FALLBACK = "7fbc1305aac84d3f8da3b9ccfa196e3a";
+let refreshPromise: Promise<string | null> | null = null;
 let redirectCompletionPromise: Promise<SpotifyTokenSet | null> | null = null;
 
 export const SPOTIFY_SCOPES = [
@@ -115,7 +116,11 @@ export async function getValidAccessToken(): Promise<string | null> {
   if (!tokenSet) return null;
   if (tokenSet.expiresAt > Date.now()) return tokenSet.accessToken;
   if (!tokenSet.refreshToken) return null;
-  return refreshSpotifyToken(tokenSet.refreshToken);
+  // Spotify may replace the refresh token on use, so simultaneous callers must share one refresh.
+  refreshPromise ??= refreshSpotifyToken(tokenSet.refreshToken).finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
 }
 
 export async function refreshSpotifyToken(refreshToken: string): Promise<string | null> {

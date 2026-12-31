@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Track } from "../types/game";
+import type { SpotifyDevice } from "../types/spotify";
+import { listUserPlaylists } from "../services/spotifyApi";
+import { pickDevice } from "../utils/devices";
 import { getRandomSnippetStartMs, shuffleTracks } from "../utils/deck";
 import { calculateRoundScore, getNextPlayerIndex, getWinner } from "../utils/scoring";
 import { describeSlot, voteOptions } from "../utils/slots";
@@ -167,5 +170,48 @@ describe("slot wording", () => {
     expect(voteOptions(timeline, 0).map((option) => option.vote)).toEqual(["correct", "after"]);
     expect(voteOptions(timeline, 1).map((option) => option.vote)).toEqual(["before", "correct", "after"]);
     expect(voteOptions(timeline, 2).map((option) => option.vote)).toEqual(["before", "correct"]);
+  });
+});
+
+describe("Spotify playback and playlists", () => {
+  const device = (id: string, over: Partial<SpotifyDevice> = {}): SpotifyDevice => ({
+    id,
+    name: id,
+    type: "Computer",
+    is_active: false,
+    is_restricted: false,
+    ...over
+  });
+
+  it("plays on the active device, then a phone, then anything usable", () => {
+    const phone = device("phone", { type: "Smartphone" });
+    expect(pickDevice([device("a"), phone, device("b", { is_active: true })])?.id).toBe("b");
+    expect(pickDevice([device("a"), phone])?.id).toBe("phone");
+    expect(pickDevice([device("tv", { is_restricted: true }), device("a")])?.id).toBe("a");
+    expect(pickDevice([device("a")], "a")).toBeNull();
+  });
+
+  it("lists playlists in both the new and the old Spotify format", async () => {
+    const pages: Record<string, unknown> = {
+      "/me": { id: "me" },
+      "/me/playlists": {
+        next: null,
+        items: [
+          { id: "new", name: "New", owner: { id: "me" }, items: { total: 12 } },
+          { id: "old", name: "Old", owner: { id: "me" }, tracks: { total: 7 } },
+          { id: "bare", name: "Bare", owner: { id: "me" } },
+          { id: "other", name: "Other", owner: { id: "you" } },
+          null
+        ]
+      }
+    };
+    vi.stubGlobal("fetch", async (url: string) => Response.json(pages[new URL(url).pathname.replace("/v1", "")]));
+    const playlists = await listUserPlaylists("token");
+    vi.unstubAllGlobals();
+    expect(playlists.map(({ id, trackCount }) => [id, trackCount])).toEqual([
+      ["new", 12],
+      ["old", 7],
+      ["bare", null]
+    ]);
   });
 });

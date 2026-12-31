@@ -59,8 +59,18 @@ export type SpotifyPlaylistSummary = {
   id: string;
   name: string;
   collaborative?: boolean;
-  tracks: { total: number };
+  /** Called `tracks` before Spotify's February 2026 API change. */
+  items?: { total: number };
+  tracks?: { total: number };
   owner?: { id?: string; display_name?: string };
+};
+
+export type SpotifyDevice = {
+  id: string | null;
+  name: string;
+  type: string;
+  is_active: boolean;
+  is_restricted: boolean;
 };
 
 export type SpotifyCurrentUser = {
@@ -84,7 +94,7 @@ export type PlaylistImportResult = {
 export type UserPlaylistOption = {
   id: string;
   name: string;
-  trackCount: number;
+  trackCount: number | null;
   ownerName?: string;
 };
 

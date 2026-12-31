@@ -1,6 +1,7 @@
 import type {
   PlaylistImportResult,
   SpotifyCurrentUser,
+  SpotifyDevice,
   SpotifyPageResponse,
   SpotifyPlaylistResponse,
   SpotifyPlaylistSummary,
@@ -33,6 +34,7 @@ export async function spotifyFetch<T>(
     if (response.status === 429) {
       const retryAfterStr = response.headers.get("Retry-After");
       const retryAfterMs = retryAfterStr ? parseInt(retryAfterStr, 10) * 1000 : 5000;
+      if (retryAfterMs > 30_000) throw new Error("Spotify is getting too many requests. Try again in a few minutes.");
       console.warn(`Spotify 429 rate limit hit. Sleeping for ${retryAfterMs}ms before retrying...`);
       await new Promise(r => setTimeout(r, retryAfterMs));
       retries++;
@@ -61,6 +63,9 @@ export async function spotifyFetch<T>(
         throw new Error(
           "Spotify could not find that playlist through the Web API. Try a regular public or private playlist from your library instead of a Spotify Mix, Radio, Blend, or other generated playlist."
         );
+      }
+      if (response.status === 404 && url.includes("/me/player")) {
+        throw new Error("Spotify lost touch with the player. Tap the record again.");
       }
       throw new Error(text || `Spotify request failed with ${response.status}`);
     }
@@ -104,24 +109,24 @@ export async function importPlaylist(playlistId: string, accessToken: string): P
 }
 
 export async function listUserPlaylists(accessToken: string): Promise<UserPlaylistOption[]> {
-  const currentUser = await spotifyFetch<SpotifyCurrentUser>("/me?fields=id,display_name", accessToken);
-  const items: SpotifyPlaylistSummary[] = [];
-  let next: string | null =
-    `${API_BASE}/me/playlists?limit=50&fields=items(id,name,collaborative,tracks(total),owner(id,display_name)),next,total`;
+  const currentUser = await spotifyFetch<SpotifyCurrentUser>("/me", accessToken);
+  const items: (SpotifyPlaylistSummary | null)[] = [];
+  let next: string | null = `${API_BASE}/me/playlists?limit=50`;
 
   while (next) {
     const pageUrl = next;
-    const page: SpotifyPageResponse<SpotifyPlaylistSummary> = await spotifyFetch(pageUrl, accessToken);
+    const page: SpotifyPageResponse<SpotifyPlaylistSummary | null> = await spotifyFetch(pageUrl, accessToken);
     items.push(...page.items);
     next = page.next;
   }
 
   return items
+    .filter((playlist) => playlist !== null)
     .filter((playlist) => playlist.owner?.id === currentUser.id || playlist.collaborative)
     .map((playlist) => ({
       id: playlist.id,
       name: playlist.name,
-      trackCount: playlist.tracks.total,
+      trackCount: (playlist.items ?? playlist.tracks)?.total ?? null,
       ownerName: playlist.owner?.display_name
     }));
 }
@@ -178,6 +183,11 @@ export async function loadDynamicSearch(
     console.error("Failed to load dynamic search", error);
     return null;
   }
+}
+
+export async function listDevices(accessToken: string): Promise<SpotifyDevice[]> {
+  const data = await spotifyFetch<{ devices?: SpotifyDevice[] }>("/me/player/devices", accessToken);
+  return data?.devices ?? [];
 }
 
 export async function transferPlayback(accessToken: string, deviceId: string): Promise<void> {

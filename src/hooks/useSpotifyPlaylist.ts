@@ -3,6 +3,15 @@ import { importPlaylist, listUserPlaylists } from "../services/spotifyApi";
 import type { PlaylistImportResult, UserPlaylistOption } from "../types/spotify";
 import { extractSpotifyPlaylistId } from "../utils/spotifyTrack";
 
+/** A TypeError is a bug or a dropped connection; its text means nothing to the host. */
+function readableError(err: unknown, fallback: string): string {
+  if (!(err instanceof Error) || err instanceof TypeError) {
+    console.error(fallback, err);
+    return fallback;
+  }
+  return err.message;
+}
+
 export function useSpotifyPlaylist() {
   const [loading, setLoading] = useState(false);
   const [loadingUserPlaylists, setLoadingUserPlaylists] = useState(false);
@@ -25,7 +34,7 @@ export function useSpotifyPlaylist() {
     try {
       return await importPlaylist(id, accessToken);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Playlist could not be loaded.");
+      setError(readableError(err, "Playlist could not be loaded."));
       return null;
     } finally {
       setLoading(false);
@@ -47,7 +56,7 @@ export function useSpotifyPlaylist() {
     try {
       return await importPlaylist(playlistId, accessToken);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Playlist could not be loaded.");
+      setError(readableError(err, "Playlist could not be loaded."));
       return null;
     } finally {
       setLoading(false);
@@ -65,7 +74,7 @@ export function useSpotifyPlaylist() {
     try {
       setUserPlaylists(await listUserPlaylists(accessToken));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Your Spotify playlists could not be loaded.");
+      setError(readableError(err, "Your Spotify playlists could not be loaded."));
     } finally {
       setLoadingUserPlaylists(false);
     }
