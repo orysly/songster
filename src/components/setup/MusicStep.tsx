@@ -229,7 +229,7 @@ function PlaylistPicker({
                 onClick={() => void onLoadPlaylistById(playlist.id)}
               >
                 <span className="min-w-0 flex-1 truncate font-semibold">{playlist.name}</span>
-                <span className="text-sm text-quiet">{added ? "Added" : `${playlist.trackCount} songs`}</span>
+                <span className="text-sm text-quiet">{added ? "Added" : playlist.trackCount === null ? "" : `${playlist.trackCount} songs`}</span>
               </button>
             </li>
           );

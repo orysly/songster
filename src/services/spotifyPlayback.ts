@@ -12,7 +12,10 @@ export function loadSpotifySdk(): Promise<void> {
     const script = document.createElement("script");
     script.src = "https://sdk.scdn.co/spotify-player.js";
     script.async = true;
-    script.onerror = () => reject(new Error("Spotify player script could not load."));
+    script.onerror = () => {
+      sdkPromise = null;
+      reject(new Error("Spotify player script could not load."));
+    };
     document.body.appendChild(script);
   });
 
@@ -22,9 +25,11 @@ export function loadSpotifySdk(): Promise<void> {
 export async function createSpotifyPlayer(
   getToken: () => Promise<string | null>,
   handlers: {
+    /** Called before connecting, so a tap can unlock audio while the player is still starting. */
+    onCreated: (player: SpotifyPlayer) => void;
     onReady: (deviceId: string) => void;
     onNotReady: () => void;
-    onError: (message: string, kind?: "premium" | "auth" | "playback" | "init") => void;
+    onError: (message: string, kind: "premium" | "auth" | "playback" | "init" | "autoplay") => void;
   }
 ): Promise<SpotifyPlayer> {
   await loadSpotifySdk();
@@ -54,9 +59,10 @@ export async function createSpotifyPlayer(
     handlers.onError(message, "playback")
   );
   player.addListener("autoplay_failed", () =>
-    handlers.onError("Tap Play again so iOS can allow audio.", "playback")
+    handlers.onError("Autoplay was blocked.", "autoplay")
   );
 
-  await player.connect();
+  handlers.onCreated(player);
+  if (!(await player.connect())) throw new Error("Spotify player could not connect.");
   return player;
 }

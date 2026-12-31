@@ -64,6 +64,9 @@ npm run build
 
 Open the app in Safari, then use Share → Add to Home Screen. iOS requires an explicit tap before Spotify audio can play, especially after playback transfer. If playback is blocked, tap Play again.
 
+Some phone browsers cannot run Spotify's web player. Songster then plays through the host's Spotify app instead, which
+has to have been used recently to be found. The app may show the song's name on the lock screen.
+
 ## Spotify Limitations
 
 - Web Playback SDK requires Spotify Premium.

@@ -312,6 +312,7 @@ export function PlayApp() {
               state={state}
               currentPlayer={currentPlayer}
               playbackError={player.error}
+              isConnecting={player.isConnecting}
               isPlaying={player.isPlaying}
               remainingSeconds={player.remainingSeconds}
               onPlay={playSnippet}

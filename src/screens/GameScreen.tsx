@@ -14,6 +14,7 @@ type Props = {
   state: GameState;
   currentPlayer: Player;
   playbackError: PlaybackError | null;
+  isConnecting: boolean;
   isPlaying: boolean;
   remainingSeconds: number;
   onPlay: () => void;
@@ -31,6 +32,7 @@ export function GameScreen({
   state,
   currentPlayer,
   playbackError,
+  isConnecting,
   isPlaying,
   remainingSeconds,
   onPlay,
@@ -45,7 +47,9 @@ export function GameScreen({
   const { selectedInsertionIndex: selected, hasPlayedSnippet } = state.turn;
   const { allowReplay, snippetSeconds } = state.settings;
   const replayBlocked = hasPlayedSnippet && !allowReplay;
-  const discAction = isPlaying
+  const discAction = isConnecting
+    ? "Connecting to Spotify…"
+    : isPlaying
     ? allowReplay
       ? "Tap to pause"
       : `${remainingSeconds} seconds left`
@@ -95,12 +99,12 @@ export function GameScreen({
         />
       </div>
 
-      <div className="my-auto flex flex-col items-center py-5">
+      <div className="my-auto flex flex-col items-center py-5 [@media(max-height:700px)]:py-2">
         <button
           type="button"
           aria-label={isPlaying ? "Pause the clip" : hasPlayedSnippet ? "Play the clip again" : "Play the clip"}
-          disabled={!state.turn.currentTrack || (isPlaying ? !allowReplay : replayBlocked)}
-          className="relative w-52 rounded-full transition active:scale-95 [@media(max-height:700px)]:w-40"
+          disabled={!state.turn.currentTrack || isConnecting || (isPlaying ? !allowReplay : replayBlocked)}
+          className="relative w-52 rounded-full transition active:scale-95 [@media(max-height:700px)]:w-36"
           onClick={isPlaying ? onPause : onPlay}
         >
           <Disc mood={isPlaying ? "listening" : "idle"} className="w-full p-2.5" />

@@ -30,8 +30,8 @@ export function getReleaseYear(releaseDate: string): number | null {
   return year;
 }
 
-export function normalizeSpotifyTrack(item: SpotifyPlaylistTrackItem): Track | null {
-  const source = item.track ?? item.item;
+export function normalizeSpotifyTrack(item: SpotifyPlaylistTrackItem | null): Track | null {
+  const source = item?.item ?? item?.track;
   if (!source) return null;
   if (source.type && source.type !== "track") return null;
   if (source.is_local) return null;
