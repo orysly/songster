@@ -1,6 +1,7 @@
-import { Trophy } from "lucide-react";
+import { Timeline } from "../components/game/Timeline";
 import { Button } from "../components/shared/Button";
-import { Scoreboard } from "../components/shared/Scoreboard";
+import { Disc } from "../components/shared/Disc";
+import { Stage } from "../components/shared/Stage";
 import type { GameState, Player } from "../types/game";
 
 type Props = {
@@ -10,51 +11,50 @@ type Props = {
   onNewGame: () => void;
 };
 
-export function WinnerScreen({
-  state,
-  winner,
-  onPlayAgain,
-  onNewGame
-}: Props) {
+export function WinnerScreen({ state, winner, onPlayAgain, onNewGame }: Props) {
   const ranked = [...state.players].sort((a, b) => b.score - a.score);
+  // When the songs run out nobody hit the target, so the highest score takes it.
+  const leaders = ranked.filter((player) => player.score === ranked[0]?.score);
+  const champion = winner ?? (leaders.length === 1 ? leaders[0] : null);
+
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-safe-bottom pt-safe-top text-white">
-      <section className="pt-10 text-center">
-        <div className="mx-auto mb-4 grid h-24 w-24 place-items-center rounded-full bg-white text-ink shadow-glow">
-          <Trophy className="h-12 w-12" />
-        </div>
-        <p className="text-sm font-bold uppercase tracking-[0.22em] text-white/55">
-          {state.turn.deckRunOut ? "Playlist finished" : "Winner"}
-        </p>
-        <h1 className="mt-3 text-5xl font-black leading-none">
-          {winner ? winner.name : "Final ranking"}
-        </h1>
-        {state.turn.deckRunOut ? (
-          <p className="mx-auto mt-4 max-w-sm text-white/70">
-            The playlist ran out of tracks before someone reached the target score.
-          </p>
-        ) : null}
-      </section>
-      <Scoreboard players={ranked} currentPlayerId={winner?.id} />
-      <section className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
-        <h2 className="mb-3 text-xl font-black">Timelines</h2>
-        <div className="space-y-2">
-          {ranked.map((player) => (
-            <div key={player.id} className="flex items-center justify-between rounded-xl bg-ink/60 p-3">
-              <span className="font-bold">{player.name}</span>
-              <span className="text-white/65">
-                {player.timeline.filter((track) => !track.isYearMarker).length} songs
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-      <div className="grid gap-2">
-        <Button onClick={onPlayAgain}>Play again with same players</Button>
-        <Button variant="ghost" onClick={onNewGame}>
-          New game
-        </Button>
+    <Stage
+      footer={
+        <>
+          <Button onClick={onPlayAgain}>Play again</Button>
+          <Button variant="quiet" onClick={onNewGame}>
+            New players and music
+          </Button>
+        </>
+      }
+    >
+      <div className="-mx-5 -mt-5 bg-sun px-5 pb-10 pt-12 text-center text-night sm:mt-0 sm:rounded-3xl">
+        <Disc mood="happy" className="pop mx-auto w-44" />
+        <h1 className="mt-6 text-5xl [overflow-wrap:anywhere]">{champion ? `${champion.name} wins!` : "It’s a tie!"}</h1>
+        {state.turn.deckRunOut ? <p className="mt-3">You played every song in the deck.</p> : null}
       </div>
-    </main>
+      <ol className="mt-4">
+        {ranked.map((player) => {
+          const songs = player.timeline.filter((track) => !track.isYearMarker).length;
+          return (
+            <li key={player.id} className="flex min-h-16 items-center gap-3 border-b border-line">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{player.name}</span>
+                <span className="block text-sm text-quiet">
+                  {songs} {songs === 1 ? "song" : "songs"} placed
+                </span>
+              </span>
+              <span className="font-display text-3xl font-extrabold tabular-nums">{player.score}</span>
+            </li>
+          );
+        })}
+      </ol>
+      {champion ? (
+        <section className="mt-7">
+          <h2 className="mb-3 text-xl [overflow-wrap:anywhere]">{champion.name}’s timeline</h2>
+          <Timeline timeline={champion.timeline} selectedIndex={null} />
+        </section>
+      ) : null}
+    </Stage>
   );
 }

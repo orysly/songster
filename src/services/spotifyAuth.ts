@@ -95,7 +95,7 @@ async function exchangeSpotifyCode(code: string, state: string | null): Promise<
   };
   saveTokenSet(tokenSet);
   clearAuthScratch();
-  window.history.replaceState({}, document.title, window.location.pathname);
+  window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
   return tokenSet;
 }
 

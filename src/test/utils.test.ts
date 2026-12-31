@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Track } from "../types/game";
 import { getRandomSnippetStartMs, shuffleTracks } from "../utils/deck";
 import { calculateRoundScore, getNextPlayerIndex, getWinner } from "../utils/scoring";
+import { describeSlot, voteOptions } from "../utils/slots";
 import {
   getCorrectInsertionRange,
   insertTrackIntoTimeline,
@@ -150,5 +151,21 @@ describe("scoring", () => {
     expect(getNextPlayerIndex(players, 0)).toBe(1);
     expect(getNextPlayerIndex(players, 1)).toBe(0);
     expect(getWinner(players, 100)?.id).toBe("b");
+  });
+});
+
+describe("slot wording", () => {
+  const timeline = [1984, 1991].map((releaseYear) => ({ releaseYear }) as Track);
+
+  it("describes first, middle and last gaps", () => {
+    expect(describeSlot(timeline, 0)).toBe("in 1984 or before");
+    expect(describeSlot(timeline, 1)).toBe("between 1984 and 1991");
+    expect(describeSlot(timeline, 2)).toBe("in 1991 or after");
+  });
+
+  it("only offers bets that can win", () => {
+    expect(voteOptions(timeline, 0).map((option) => option.vote)).toEqual(["correct", "after"]);
+    expect(voteOptions(timeline, 1).map((option) => option.vote)).toEqual(["before", "correct", "after"]);
+    expect(voteOptions(timeline, 2).map((option) => option.vote)).toEqual(["before", "correct"]);
   });
 });

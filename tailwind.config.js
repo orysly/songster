@@ -1,18 +1,25 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // Theme-aware tokens live in src/styles.css. `night` and `sun` are the same in both themes.
       colors: {
-        ink: "#09090b",
-        "ink-soft": "#18181b",
-        lemon: "#f4f4f5",
-        coral: "#a1a1aa",
-        mint: "#d4d4d8",
-        paper: "#fafafa"
+        ground: token("ground"),
+        panel: token("panel"),
+        line: token("line"),
+        ink: token("ink"),
+        quiet: token("quiet"),
+        good: token("good"),
+        bad: token("bad"),
+        night: "#141414",
+        sun: "#ffc933",
+        tomato: "#ff5436"
       },
-      boxShadow: {
-        glow: "0 18px 50px rgba(0,0,0,0.28)"
+      fontFamily: {
+        display: ['"Gabarito Variable"', "ui-rounded", "system-ui", "sans-serif"]
       }
     }
   },

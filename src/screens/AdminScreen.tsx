@@ -4,9 +4,12 @@ import { useSpotifyAuth } from "../hooks/useSpotifyAuth";
 import { fetchOriginalReleaseDate, loadDynamicSearch } from "../services/spotifyApi";
 import { searchItunesReleaseDate } from "../services/itunesApi";
 import { cacheVerifiedTracks, fetchCachedTracks } from "../services/supabaseClient";
+import { Button } from "../components/shared/Button";
+import { Logo } from "../components/shared/Logo";
+import { Stage } from "../components/shared/Stage";
 import type { Track } from "../types/game";
 
-export function AdminScreen({ onBack }: { onBack: () => void }) {
+export function AdminScreen() {
   const spotify = useSpotifyAuth();
   const [progress, setProgress] = useState<string>("Ready to build database.");
   const [isRunning, setIsRunning] = useState(false);
@@ -107,33 +110,25 @@ export function AdminScreen({ onBack }: { onBack: () => void }) {
     setIsRunning(false);
   }
 
-  return (
-    <div className="flex min-h-[80vh] flex-col items-center justify-center p-6 text-center">
-      <h2 className="mb-6 text-3xl font-black uppercase tracking-tight text-white">Database Builder</h2>
-      <p className="mb-8 max-w-md text-white/60">
-        This tool automatically loops through all {ALL_ERAS.length * ALL_GENRES.length} Era/Genre combinations, 
-        generates the tracks, verifies them against iTunes, and saves them to your Supabase database.
-      </p>
-      
-      <div className="mb-8 w-full max-w-md rounded-xl bg-white/5 p-4 text-left font-mono text-sm text-green-400 shadow-inner">
-        {progress}
-      </div>
+  const connected = spotify.status === "connected";
 
-      <div className="flex gap-4">
-        <button
-          onClick={onBack}
-          className="rounded-full bg-white/10 px-8 py-4 font-bold text-white transition hover:bg-white/20"
-        >
-          Back
-        </button>
-        <button
-          onClick={startScraping}
-          disabled={isRunning}
-          className="rounded-full bg-green-500 px-8 py-4 font-bold text-ink transition hover:scale-105 hover:bg-green-400 disabled:opacity-50"
-        >
-          {isRunning ? "Building..." : "Start Auto-Builder"}
-        </button>
-      </div>
-    </div>
+  return (
+    <Stage
+      header={<Logo />}
+      footer={
+        <Button onClick={startScraping} disabled={isRunning || !connected}>
+          {isRunning ? "Building…" : "Start building"}
+        </Button>
+      }
+    >
+      <h1 className="text-4xl">Song database</h1>
+      <p className="mt-3 text-quiet">
+        Goes through all {ALL_ERAS.length * ALL_GENRES.length} decade and genre pairs, checks each release year against
+        iTunes, and saves the songs to Supabase.
+      </p>
+      <p role="status" className="mt-6 rounded-2xl bg-panel p-4 text-[15px] [overflow-wrap:anywhere]">
+        {connected ? progress : "Connect Spotify in the game first, then come back here."}
+      </p>
+    </Stage>
   );
 }

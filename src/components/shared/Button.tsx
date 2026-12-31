@@ -1,27 +1,24 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonVariant = "primary" | "secondary" | "quiet";
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: ButtonVariant;
-  icon?: ReactNode;
-};
+const base =
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition active:scale-[0.97] disabled:pointer-events-none";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-white text-ink shadow-glow hover:-translate-y-0.5 active:translate-y-0",
-  secondary: "bg-white/12 text-white ring-1 ring-white/20 hover:bg-white/18",
-  ghost: "bg-transparent text-white/80 ring-1 ring-white/15 hover:bg-white/10",
-  danger: "bg-white/20 text-white shadow-glow hover:-translate-y-0.5"
+  primary: "min-h-14 px-7 bg-ink text-ground disabled:bg-panel disabled:text-quiet",
+  secondary: "min-h-14 px-7 bg-panel text-ink disabled:text-quiet",
+  quiet: "min-h-11 px-3 text-[15px] text-quiet hover:text-ink disabled:opacity-50"
 };
 
-export function Button({ children, variant = "primary", icon, className = "", ...props }: ButtonProps) {
-  return (
-    <button
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-bold transition disabled:cursor-not-allowed disabled:opacity-45 ${variants[variant]} ${className}`}
-      {...props}
-    >
-      {icon}
-      <span>{children}</span>
-    </button>
-  );
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant };
+
+export function Button({ variant = "primary", className = "", type = "button", ...props }: ButtonProps) {
+  return <button type={type} className={`${base} ${variants[variant]} ${className}`} {...props} />;
+}
+
+type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: ButtonVariant };
+
+export function ButtonLink({ variant = "primary", className = "", ...props }: LinkProps) {
+  return <a className={`${base} ${variants[variant]} ${className}`} {...props} />;
 }

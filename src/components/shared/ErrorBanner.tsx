@@ -1,5 +1,4 @@
-import { AlertTriangle, X } from "lucide-react";
-import { Button } from "./Button";
+import { X } from "lucide-react";
 
 type Props = {
   message: string | null;
@@ -11,20 +10,17 @@ type Props = {
 export function ErrorBanner({ message, actionLabel, onAction, onDismiss }: Props) {
   if (!message) return null;
   return (
-    <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-white shadow-glow">
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-white/70" />
-        <p className="flex-1 text-sm leading-6">{message}</p>
-        {onDismiss ? (
-          <button aria-label="Dismiss" className="rounded-full p-1 text-white/70" onClick={onDismiss}>
-            <X className="h-4 w-4" />
-          </button>
-        ) : null}
-      </div>
+    <div role="alert" className="flex items-center gap-2 rounded-2xl bg-bad/10 py-2 pl-4 pr-2 text-[15px]">
+      <p className="min-w-0 flex-1 py-1.5 [overflow-wrap:anywhere]">{message}</p>
       {actionLabel && onAction ? (
-        <Button className="mt-3 w-full" variant="secondary" onClick={onAction}>
+        <button type="button" className="min-h-11 shrink-0 px-2 font-semibold underline underline-offset-4" onClick={onAction}>
           {actionLabel}
-        </Button>
+        </button>
+      ) : null}
+      {onDismiss ? (
+        <button type="button" aria-label="Dismiss" className="grid h-11 w-9 shrink-0 place-items-center" onClick={onDismiss}>
+          <X className="h-4 w-4" />
+        </button>
       ) : null}
     </div>
   );

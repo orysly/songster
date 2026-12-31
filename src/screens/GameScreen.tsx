@@ -1,103 +1,151 @@
-import { Check, SkipForward, X, Flame } from "lucide-react";
-import { MysteryTrackCard } from "../components/game/MysteryTrackCard";
+import { useState } from "react";
+import { GameHeader } from "../components/game/GameHeader";
 import { Timeline } from "../components/game/Timeline";
 import { Button } from "../components/shared/Button";
+import { Disc } from "../components/shared/Disc";
 import { ErrorBanner } from "../components/shared/ErrorBanner";
-import { Scoreboard } from "../components/shared/Scoreboard";
+import { Stage } from "../components/shared/Stage";
+import { Switch } from "../components/shared/Switch";
 import type { GameState, Player } from "../types/game";
 import type { PlaybackError } from "../types/spotify";
+import { describeSlot } from "../utils/slots";
 
 type Props = {
   state: GameState;
   currentPlayer: Player;
   playbackError: PlaybackError | null;
   isPlaying: boolean;
+  remainingSeconds: number;
   onPlay: () => void;
-  onLockPlacement: (isDoubleOrNothing?: boolean) => void;
+  onPause: () => void;
+  onLockPlacement: (isDoubleOrNothing: boolean) => void;
   onSelectInsertion: (index: number) => void;
   onSkipTrack: () => void;
-  onAbortGame: () => void;
+  onQuit: () => void;
   onClearPlaybackError: () => void;
 };
+
+const RING = 2 * Math.PI * 104;
 
 export function GameScreen({
   state,
   currentPlayer,
   playbackError,
   isPlaying,
+  remainingSeconds,
   onPlay,
+  onPause,
   onLockPlacement,
   onSelectInsertion,
   onSkipTrack,
-  onAbortGame,
+  onQuit,
   onClearPlaybackError
 }: Props) {
-  const selected = state.turn.selectedInsertionIndex;
-  const canLock = selected !== null && state.turn.currentTrack !== null;
+  const [double, setDouble] = useState(false);
+  const { selectedInsertionIndex: selected, hasPlayedSnippet } = state.turn;
+  const { allowReplay, snippetSeconds } = state.settings;
+  const replayBlocked = hasPlayedSnippet && !allowReplay;
+  const discAction = isPlaying
+    ? allowReplay
+      ? "Tap to pause"
+      : `${remainingSeconds} seconds left`
+    : replayBlocked
+      ? "That was your one listen"
+      : hasPlayedSnippet
+        ? "Tap to hear it again"
+        : "Tap the record to play";
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-safe-bottom pt-safe-top text-white">
-      <header className="pt-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-bold uppercase tracking-[0.22em] text-white/55">Round {state.turn.roundNumber}</p>
-          <button
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-white/55 ring-1 ring-white/15"
-            onClick={onAbortGame}
-          >
-            <X className="h-4 w-4" />
-            Abort
-          </button>
-        </div>
-        <h1 className="mt-2 text-4xl font-black leading-none">{currentPlayer.name}&apos;s turn</h1>
-        <p className="mt-2 text-white/65">{currentPlayer.score} points</p>
-      </header>
-      <Scoreboard players={state.players} currentPlayerId={currentPlayer.id} />
-      <ErrorBanner
-        message={playbackError?.message ?? null}
-        actionLabel="Try again"
-        onAction={onPlay}
-        onDismiss={onClearPlaybackError}
-      />
-      <MysteryTrackCard
-        track={state.turn.currentTrack}
-        allowReplay={state.settings.allowReplay}
-        hasPlayedSnippet={state.turn.hasPlayedSnippet}
-        isPlaying={isPlaying}
-        onPlay={onPlay}
-        onSkipTrack={onSkipTrack}
-      />
-      <Timeline
-        timeline={currentPlayer.timeline}
-        selectedInsertionIndex={selected}
-        onSelectInsertion={onSelectInsertion}
-      />
-      <div className="sticky bottom-0 -mx-4 bg-gradient-to-t from-ink via-ink to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-8">
-        <div className={`grid ${!currentPlayer.hasUsedDoubleOrNothing ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
-          {!currentPlayer.hasUsedDoubleOrNothing && (
-            <button
-              type="button"
-              disabled={!canLock}
-              className={`w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-black tracking-wider uppercase border transition-all ${
-                !canLock
-                  ? "bg-brand-500/10 text-white/30 border-white/5 cursor-not-allowed opacity-55"
-                  : "bg-brand-500 text-white hover:bg-brand-400 border-white/20 shadow-lg shadow-brand-500/40 drop-shadow-[0_0_15px_rgba(255,0,0,0.8)] animate-pulse"
-              }`}
-              onClick={() => onLockPlacement(true)}
-            >
-              <Flame className="h-4.5 w-4.5 text-white" />
-              <span>Double or Nothing!</span>
-            </button>
-          )}
-          <Button
-            disabled={!canLock}
-            className="w-full min-h-12"
-            icon={<Check className="h-5 w-5" />}
-            onClick={() => onLockPlacement(false)}
-          >
-            Lock placement
-          </Button>
-        </div>
+    <Stage
+      header={
+        <GameHeader
+          players={state.players}
+          currentPlayerId={currentPlayer.id}
+          targetScore={state.settings.targetScore}
+          onQuit={onQuit}
+        />
+      }
+      footer={
+        selected === null ? (
+          <p className="grid min-h-14 place-items-center text-center text-quiet">
+            Tap a gap in the timeline to place the song
+          </p>
+        ) : (
+          <>
+            {!currentPlayer.hasUsedDoubleOrNothing ? (
+              <Switch
+                label="Double or nothing"
+                detail="Get year, artist and title for +30. Lose 5 for each miss. Once per game."
+                checked={double}
+                onChange={setDouble}
+              />
+            ) : null}
+            <Button onClick={() => onLockPlacement(double && !currentPlayer.hasUsedDoubleOrNothing)}>Lock it in</Button>
+          </>
+        )
+      }
+    >
+      <h1 className="text-center text-4xl [overflow-wrap:anywhere]">{currentPlayer.name}, you’re up</h1>
+      <div className="mt-3 empty:hidden">
+        <ErrorBanner
+          message={playbackError?.message ?? null}
+          actionLabel="Try again"
+          onAction={onPlay}
+          onDismiss={onClearPlaybackError}
+        />
       </div>
-    </main>
+
+      <div className="my-auto flex flex-col items-center py-5">
+        <button
+          type="button"
+          aria-label={isPlaying ? "Pause the clip" : hasPlayedSnippet ? "Play the clip again" : "Play the clip"}
+          disabled={!state.turn.currentTrack || (isPlaying ? !allowReplay : replayBlocked)}
+          className="relative w-52 rounded-full transition active:scale-95 [@media(max-height:700px)]:w-40"
+          onClick={isPlaying ? onPause : onPlay}
+        >
+          <Disc mood={isPlaying ? "listening" : "idle"} className="w-full p-2.5" />
+          <svg viewBox="0 0 216 216" aria-hidden="true" className="absolute inset-0 -rotate-90">
+            <circle
+              cx="108"
+              cy="108"
+              r="104"
+              fill="none"
+              stroke="#ff5436"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeDasharray={RING}
+              strokeDashoffset={RING * (1 - remainingSeconds / snippetSeconds)}
+              className="transition-[stroke-dashoffset] duration-1000 ease-linear"
+              opacity={isPlaying ? 1 : 0}
+            />
+          </svg>
+        </button>
+        <p aria-live="polite" className="mt-3 font-semibold">
+          {discAction}
+        </p>
+        <Button variant="quiet" onClick={onSkipTrack}>
+          Skip this song (−5)
+        </Button>
+      </div>
+
+      <section aria-label={`${currentPlayer.name}’s timeline`}>
+        <Timeline
+          timeline={currentPlayer.timeline}
+          selectedIndex={selected}
+          onSelect={onSelectInsertion}
+        />
+        <p className="mt-3 min-h-[3em] text-center text-[15px] text-quiet">
+          {selected === null ? (
+            "Know the artist or title? Say it for +5 each."
+          ) : (
+            <>
+              You’re saying it came out{" "}
+              <strong className="text-ink">{describeSlot(currentPlayer.timeline, selected)}</strong>. Artist and title
+              are +5 each, so say them now.
+            </>
+          )}
+        </p>
+      </section>
+    </Stage>
   );
 }

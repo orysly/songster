@@ -372,6 +372,8 @@ export function useGameState() {
 
   function nextPlayer() {
     setState((current) => {
+      // Applying the points may have just ended the game.
+      if (current.phase === "winner") return current;
       const nextIndex = getNextPlayerIndex(current.players, current.turn.currentPlayerIndex);
       const nextRoundNumber = nextIndex === 0 ? current.turn.roundNumber + 1 : current.turn.roundNumber;
       return drawTrack({
